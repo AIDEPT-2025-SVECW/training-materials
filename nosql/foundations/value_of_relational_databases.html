@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Value of Relational Databases: Persistent Data, Concurrency &amp; Integration</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --indigo-soft: #eef2ff;
+      --teal: #0d9488;
+      --teal-soft: #ccfbf1;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --rose: #be123c;
+      --rose-soft: #ffe4e6;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --ink: #1e293b;
+      --muted: #475569;
+      --border: #dbe3ef;
+      --paper: #f4f7fb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.65;
+      padding: 20px 16px 56px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Top Navigation */
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      color: var(--indigo-dark);
+      text-decoration: none;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+      transition: all 0.2s ease;
+    }
+
+    .nav-pill:hover {
+      background: var(--indigo);
+      color: #ffffff;
+      border-color: var(--indigo);
+      transform: translateY(-1px);
+    }
+
+    .module-tag {
+      background: #ffffff;
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(130deg, #1e1b4b 0%, #1d4ed8 50%, #0d9488 100%);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 38px 28px;
+      text-align: center;
+      box-shadow: 0 16px 38px rgba(30, 27, 75, 0.18);
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.7rem, 3.6vw, 2.45rem);
+      font-weight: 800;
+      line-height: 1.22;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      max-width: 860px;
+      margin: 0 auto 18px;
+      color: #e0e7ff;
+      font-size: 1.02rem;
+    }
+
+    .badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* Cards & Layout */
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      margin-bottom: 22px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .card.pillar-1 {
+      border-top: 5px solid #2563eb;
+    }
+
+    .card.pillar-2 {
+      border-top: 5px solid #16a34a;
+    }
+
+    .card.pillar-3 {
+      border-top: 5px solid #7c3aed;
+    }
+
+    .heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 2px solid #eef2f7;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .heading .num {
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      border-radius: 11px;
+      padding: 5px 12px;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .heading h2 {
+      font-size: 1.34rem;
+      color: var(--navy);
+      font-weight: 800;
+    }
+
+    .pillar-badge {
+      margin-left: auto;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    h3 {
+      color: var(--navy);
+      font-size: 1.06rem;
+      margin-bottom: 8px;
+    }
+
+    p {
+      margin: 8px 0;
+      color: #334155;
+    }
+
+    ul,
+    ol {
+      padding-left: 20px;
+      color: #334155;
+    }
+
+    li {
+      margin: 6px 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 14px 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .panel {
+      padding: 17px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #fbfdff;
+    }
+
+    .panel.blue {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .panel.green {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .panel.amber {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .panel.rose {
+      background: #fff1f2;
+      border-color: #fecdd3;
+    }
+
+    .panel.purple {
+      background: #f5f3ff;
+      border-color: #ddd6fe;
+    }
+
+    .callout {
+      border-left: 5px solid var(--indigo);
+      background: #eff6ff;
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin: 14px 0;
+    }
+
+    .callout.teal {
+      border-color: var(--teal);
+      background: #f0fdfa;
+    }
+
+    .callout.amber {
+      border-color: #d97706;
+      background: #fffbeb;
+    }
+
+    .callout.rose {
+      border-color: var(--rose);
+      background: #fff1f2;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .tag.blue {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .tag.green {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .tag.amber {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .tag.purple {
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+
+    .tag.rose {
+      background: #ffe4e6;
+      color: #9f1239;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.89em;
+    }
+
+    .code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      margin: 12px 0;
+    }
+
+    .code-head {
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: ui-monospace, Consolas, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .copy-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: var(--indigo);
+      border-color: var(--indigo);
+    }
+
+    pre {
+      padding: 14px 16px;
+      overflow-x: auto;
+      font: 13px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+      color: #e2e8f0;
+      white-space: pre;
+    }
+
+    .visual-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      margin: 14px 0;
+    }
+
+    .icebreaker {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 58%, #0f766e 100%);
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .icebreaker h3 {
+      color: #5eead4;
+      margin-bottom: 6px;
+    }
+
+    .icebreaker p {
+      color: #e2e8f0;
+      margin: 6px 0;
+      font-size: 0.93rem;
+    }
+
+    /* ACID Cards */
+    .acid-card {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+      background: #ffffff;
+    }
+
+    .acid-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 900;
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+    }
+
+    /* Interactive Concurrency Simulator */
+    .sim-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 15px;
+      padding: 18px;
+      margin-top: 16px;
+    }
+
+    .sim-modes {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--navy);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .mode-btn.unsafe-active {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #ffffff;
+    }
+
+    .mode-btn.safe-active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    .sim-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .metric-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+    }
+
+    .metric-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .metric-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-top: 3px;
+    }
+
+    .sim-status {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .sim-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .action-btn {
+      border: none;
+      background: var(--indigo);
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .action-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .action-btn.secondary {
+      background: #475569;
+    }
+
+    .sim-log {
+      background: #0f172a;
+      color: #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font: 12.5px/1.6 ui-monospace, Consolas, monospace;
+      white-space: pre-line;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.9rem;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      font-weight: 800;
+    }
+
+    /* Quick Pillar Check Quiz */
+    .quiz-box {
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+      border: 1px solid #c7d2fe;
+      border-radius: 15px;
+      padding: 18px;
+      margin-top: 14px;
+    }
+
+    .quiz-btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .quiz-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--navy);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .quiz-btn:hover {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+
+    .quiz-feedback {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    details {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 16px;
+      margin: 10px 0;
+      background: #fbfdff;
+    }
+
+    details summary {
+      cursor: pointer;
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    details[open] {
+      background: #ffffff;
+    }
+
+    .bottom-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2,
+      .grid-3,
+      .grid-4,
+      .sim-metrics {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .grid-2,
+      .grid-3,
+      .grid-4,
+      .sim-metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- Top Nav -->
+    <nav class="top-nav" aria-label="Breadcrumb navigation">
+      <a href="../index.html" class="nav-pill">← Back to NoSQL Learning Index</a>
+      <span class="module-tag">NoSQL Foundations • Lesson 03</span>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero">
+      <h1>The Value of Relational Databases</h1>
+      <p>
+        Before exploring where NoSQL breaks away from relational tables, every engineer must appreciate <strong>why
+          Relational Databases (RDBMS) ruled the software world for 40+ years</strong>: mastering
+        <strong>Getting at Persistent Data</strong>, <strong>Concurrency</strong>, and <strong>Integration</strong>.
+      </p>
+      <div class="badges">
+        <span class="badge">💾 1. Getting at Persistent Data</span>
+        <span class="badge">🔒 2. Concurrency &amp; ACID</span>
+        <span class="badge">🔗 3. Shared-Database Integration</span>
+        <span class="badge">Fresher Analogies &amp; Live Simulator</span>
+      </div>
+    </header>
+
+    <!-- SECTION 01: BIG PICTURE & THOUGHT EXPERIMENT -->
+    <section class="card">
+      <div class="heading">
+        <span class="num">01</span>
+        <h2>Wait—Why Study the Value of SQL Inside a NoSQL Course?</h2>
+      </div>
+
+      <div class="icebreaker">
+        <h3>🤔 30-Second Classroom Thought Experiment: "What If Databases Didn't Exist?"</h3>
+        <p>
+          Suppose you build a college fee-payment portal using <strong>only Java/Python variables in RAM</strong> and a
+          <strong>plain <code>payments.csv</code> text file</strong> on disk. What goes wrong on Day 1?
+        </p>
+        <p>
+          <strong>1. Power blinks for 1 second:</strong> Everything in RAM disappears, and searching a 5 GB CSV file line-by-line takes 12 seconds per click! (<em>You need smart Persistent Data</em>)<br />
+          <strong>2. Two students pay at the exact same millisecond:</strong> Both threads overwrite <code>payments.csv</code> at once and corrupt the file! (<em>You need Concurrency control</em>)<br />
+          <strong>3. Accounts Office, Hostel App &amp; Exam Cell need the fee status:</strong> Copying CSV files via pen drives or cron jobs leaves every department out of sync! (<em>You need Application Integration</em>)
+        </p>
+      </div>
+
+      <p>
+        Relational databases (Oracle, PostgreSQL, MySQL, SQL Server) didn't become famous by accident—they solved all
+        <strong>three hard engineering problems</strong> in one rock-solid package. Even today, when choosing NoSQL,
+        you must check how your system will handle these exact three responsibilities:
+      </p>
+
+      <!-- Overview SVG of the 3 Pillars -->
+      <svg class="visual-svg" viewBox="0 0 1000 265" role="img"
+        aria-label="Three pillars of relational database value: Getting at Persistent Data, Concurrency, and Integration">
+        <!-- Pillar 1 -->
+        <rect x="18" y="18" width="308" height="228" rx="15" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
+        <rect x="38" y="36" width="94" height="26" rx="13" fill="#2563eb" />
+        <text x="85" y="54" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">PILLAR 1</text>
+        <text x="38" y="88" font-size="17" font-weight="800" fill="#1e3a8a">Getting at Persistent Data</text>
+        <text x="38" y="114" font-size="13" fill="#334155">• Survives restarts &amp; power cuts</text>
+        <text x="38" y="138" font-size="13" fill="#334155">• Fast indexed SQL slicing &amp; filtering</text>
+        <text x="38" y="162" font-size="13" fill="#334155">• No manual CSV/file parsing loops</text>
+        <rect x="38" y="186" width="268" height="40" rx="9" fill="#dbeafe" />
+        <text x="172" y="211" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e40af">
+          Disk Durability + Millisecond SQL Search
+        </text>
+
+        <!-- Pillar 2 -->
+        <rect x="346" y="18" width="308" height="228" rx="15" fill="#f0fdf4" stroke="#22c55e" stroke-width="2" />
+        <rect x="366" y="36" width="94" height="26" rx="13" fill="#16a34a" />
+        <text x="413" y="54" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">PILLAR 2</text>
+        <text x="366" y="88" font-size="17" font-weight="800" fill="#14532d">Concurrency (ACID)</text>
+        <text x="366" y="114" font-size="13" fill="#334155">• 1,000s of users reading/writing safely</text>
+        <text x="366" y="138" font-size="13" fill="#334155">• Prevents double-booking &amp; lost money</text>
+        <text x="366" y="162" font-size="13" fill="#334155">• Automatic COMMIT or full ROLLBACK</text>
+        <rect x="366" y="186" width="268" height="40" rx="9" fill="#dcfce7" />
+        <text x="500" y="211" text-anchor="middle" font-size="12.5" font-weight="700" fill="#166534">
+          ACID Transactions Shield Shared Rows
+        </text>
+
+        <!-- Pillar 3 -->
+        <rect x="674" y="18" width="308" height="228" rx="15" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2" />
+        <rect x="694" y="36" width="94" height="26" rx="13" fill="#7c3aed" />
+        <text x="741" y="54" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">PILLAR 3</text>
+        <text x="694" y="88" font-size="17" font-weight="800" fill="#4c1d95">Application Integration</text>
+        <text x="694" y="114" font-size="13" fill="#334155">• Billing, Inventory &amp; CRM share 1 DB</text>
+        <text x="694" y="138" font-size="13" fill="#334155">• Instant single source of enterprise truth</text>
+        <text x="694" y="162" font-size="13" fill="#334155">• Central rules enforced across all teams</text>
+        <rect x="694" y="186" width="268" height="40" rx="9" fill="#ede9fe" />
+        <text x="828" y="211" text-anchor="middle" font-size="12.5" font-weight="700" fill="#5b21b6">
+          Shared-Database Enterprise Hub
+        </text>
+      </svg>
+    </section>
+
+    <!-- SECTION 02: PILLAR 1 — GETTING AT PERSISTENT DATA -->
+    <section class="card pillar-1">
+      <div class="heading">
+        <span class="num">02</span>
+        <h2>Pillar 1: Getting at Persistent Data (Not Just Saving It—Querying It Fast!)</h2>
+        <span class="pillar-badge tag blue">RAM vs. File System vs. RDBMS</span>
+      </div>
+
+      <p>
+        Notice the exact phrasing from database pioneers Pramod Sadalage &amp; Martin Fowler: it isn't just
+        <em>"Storing Persistent Data"</em>—it is <strong>"Getting at Persistent Data"</strong>. Let's understand why
+        both words matter for a fresher:
+      </p>
+
+      <div class="grid-3">
+        <div class="panel rose">
+          <h3>⚡ 1. In-Memory (RAM)</h3>
+          <p><strong>Examples:</strong> Java <code>ArrayList</code>, Python <code>dict</code>, JS objects.</p>
+          <ul>
+            <li><strong>Super fast</strong> (nanoseconds) and rich data structures.</li>
+            <li><strong>Volatile:</strong> Wiped clean on app crash, deployment restart, or power cut!</li>
+            <li><strong>Size-limited:</strong> Cannot hold 20 TB of historical bank records in RAM.</li>
+          </ul>
+        </div>
+        <div class="panel amber">
+          <h3>📄 2. Raw Disk Files (CSV / JSON)</h3>
+          <p><strong>Examples:</strong> Flat files on hard disk / SSD.</p>
+          <ul>
+            <li><strong>Persistent:</strong> Survives power cuts and server reboots.</li>
+            <li><strong>Hard to "Get At":</strong> To find 1 customer's 3 orders inside a 10 GB file, your code must scan millions of lines! Updating 1 field in the middle is a nightmare.</li>
+          </ul>
+        </div>
+        <div class="panel blue">
+          <h3>🗄️ 3. Relational Database</h3>
+          <p><strong>Examples:</strong> PostgreSQL, MySQL, Oracle.</p>
+          <ul>
+            <li><strong>Persistent + Flexible Access:</strong> Saves data safely on disk <em>and</em> lets you fetch, filter, join, or update tiny slices in milliseconds via <strong>SQL &amp; B-Tree Indexes</strong>!</li>
+            <li><strong>RAM Caching Built-in:</strong> Automatically caches hot pages in its internal buffer pool.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>🏦 Fresher Analogy — Whiteboard vs. Gunny Sack of Receipts vs. Indexed Bank Locker Room:</strong><br />
+        • <strong>RAM = Classroom Whiteboard:</strong> Easy to write on, erased every evening.<br />
+        • <strong>File System = Huge Gunny Sack of Printed Receipts:</strong> Nothing gets erased, <em>but good luck
+          finding Rahul's October receipt in 2 seconds!</em><br />
+        • <strong>RDBMS = Numbered Bank Lockers with a Digital Index Register:</strong> Permanent storage <em>plus</em>
+        the manager jumps straight to Locker <code>#B-402</code> in seconds!
+      </div>
+
+      <div class="code-box">
+        <div class="code-head">
+          <span>Declarative SQL: "Getting At" Exact Persistent Data in 1 Line (Instead of 80 Lines of File Loops)</span>
+          <button type="button" class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+        </div>
+        <pre>-- Out of 5 crore persisted HDFC transactions on disk, fetch Rahul's failed UPI debits in ~3 ms:
+SELECT txn_id, amount, merchant_name, txn_time
+FROM upi_transactions
+WHERE customer_id = 984801 AND status = 'FAILED_DEBIT'
+ORDER BY txn_time DESC;</pre>
+      </div>
+    </section>
+
+    <!-- SECTION 03: PILLAR 2 — CONCURRENCY & ACID -->
+    <section class="card pillar-2">
+      <div class="heading">
+        <span class="num">03</span>
+        <h2>Pillar 2: Concurrency (Thousands of Users Touching Data Safely via ACID)</h2>
+        <span class="pillar-badge tag green">Transactions &amp; Isolation</span>
+      </div>
+
+      <p>
+        Real-world enterprise apps have <strong>thousands of people clicking at the exact same moment</strong>—booking
+        the last flight seat, buying the last iPhone in stock, or transferring UPI money. Co-ordinating concurrent
+        reads and writes in raw application code is notoriously error-prone.
+      </p>
+      <p>
+        Relational databases lift this burden off developers using <strong>ACID Transactions</strong>:
+      </p>
+
+      <div class="grid-4">
+        <div class="acid-card">
+          <div class="acid-letter">A</div>
+          <h3>Atomicity</h3>
+          <p style="font-size:0.87rem;">
+            <strong>"All or Nothing."</strong> In a ₹2,000 UPI transfer (Debit Rahul + Credit Pooja), either
+            <em>both</em> steps succeed (<code>COMMIT</code>) or <em>both</em> undo cleanly (<code>ROLLBACK</code>).
+            Money never vanishes halfway!
+          </p>
+        </div>
+        <div class="acid-card">
+          <div class="acid-letter">C</div>
+          <h3>Consistency</h3>
+          <p style="font-size:0.87rem;">
+            <strong>"Rules Never Break."</strong> Every transaction moves the database from one valid state to another—enforcing
+            <code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, and <code>CHECK (balance &gt;= 0)</code>.
+          </p>
+        </div>
+        <div class="acid-card">
+          <div class="acid-letter">I</div>
+          <h3>Isolation</h3>
+          <p style="font-size:0.87rem;">
+            <strong>"No Stepping on Toes."</strong> Even if Rahul and Priya click "Book Last Berth" at
+            <code>10:00:00.001</code>, row locks / MVCC ensure one finishes cleanly before the other checks availability.
+          </p>
+        </div>
+        <div class="acid-card">
+          <div class="acid-letter">D</div>
+          <h3>Durability</h3>
+          <p style="font-size:0.87rem;">
+            <strong>"Committed = Permanent."</strong> Once IRCTC shows <em>"Ticket Confirmed"</em>, Write-Ahead Logs
+            (WAL) on disk guarantee your seat survives even if power fails 1 millisecond later.
+          </p>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE IRCTC TATKAL CONCURRENCY SIMULATOR -->
+      <div class="sim-box">
+        <h3>🚆 Interactive Simulator: IRCTC Tatkal — Last Lower Berth (<code>Seat B2-18</code>)!</h3>
+        <p style="font-size:0.9rem;">
+          At <strong>10:00:00 AM</strong>, only <strong>1 seat</strong> remains on Vande Bharat Express. Both
+          <strong>Rahul</strong> and <strong>Priya</strong> click <em>"Pay &amp; Book"</em> at the exact same
+          millisecond. Compare what happens without vs. with RDBMS ACID Transactions:
+        </p>
+
+        <div class="sim-modes">
+          <button type="button" id="btnUnsafeMode" class="mode-btn unsafe-active" onclick="setSimMode('unsafe')">
+            ❌ Without Concurrency Control (Double-Booking Bug!)
+          </button>
+          <button type="button" id="btnSafeMode" class="mode-btn" onclick="setSimMode('safe')">
+            ✅ With RDBMS ACID Transaction (Row Lock + Isolation)
+          </button>
+        </div>
+
+        <div class="sim-metrics">
+          <div class="metric-card">
+            <div class="metric-label">Seat B2-18 DB Status</div>
+            <div class="metric-val" id="seatVal">AVAILABLE (1 left)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Rahul's Booking Txn</div>
+            <div class="metric-val" id="rahulVal">Ready at 10:00 AM</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Priya's Booking Txn</div>
+            <div class="metric-val" id="priyaVal">Ready at 10:00 AM</div>
+          </div>
+        </div>
+
+        <div class="sim-status" id="simStatus">
+          Unsafe Mode selected. Click "Next Step →" to watch two concurrent users collide!
+        </div>
+
+        <div class="sim-controls">
+          <button type="button" class="action-btn" id="btnNextStep" onclick="stepSim()">Next Step →</button>
+          <button type="button" class="action-btn secondary" onclick="resetSim()">Reset</button>
+        </div>
+
+        <div class="sim-log" id="simLog">Timeline ready: Train 20701 • Coach B2, Seat 18 (Lower Berth).</div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: PILLAR 3 — INTEGRATION -->
+    <section class="card pillar-3">
+      <div class="heading">
+        <span class="num">04</span>
+        <h2>Pillar 3: Integration (Sharing Data Across Multiple Enterprise Applications)</h2>
+        <span class="pillar-badge tag purple">Shared-Database Integration</span>
+      </div>
+
+      <p>
+        In a real business—say <strong>Apollo Hospitals</strong> or <strong>Reliance Retail</strong>—software doesn't
+        live as one standalone program. Different departments run <strong>multiple separate applications</strong> written
+        by different teams, yet they all need to collaborate on the <strong>same company data</strong>!
+      </p>
+
+      <div class="callout" style="border-color:#7c3aed; background:#f5f3ff;">
+        <strong>🏥 Fresher Analogy — Hospital Central Patient Record Room:</strong><br />
+        When a patient visits Apollo Hospital, <strong>4 separate apps</strong> act on their visit:
+        <strong>1. Reception App</strong> registers the patient →
+        <strong>2. Doctor's OPD App</strong> adds diagnosis &amp; prescription →
+        <strong>3. Pharmacy App</strong> dispenses tablets &amp; deducts stock →
+        <strong>4. Billing &amp; Insurance Desk</strong> generates the final invoice.<br />
+        With <strong>Shared-Database Integration</strong>, all 4 apps connect to <strong>one central Relational
+          Database</strong>. The second the doctor saves the prescription, Pharmacy and Billing see the exact updated
+        data—protected by the same ACID transactions!
+      </div>
+
+      <!-- Shared-Database Integration SVG -->
+      <svg class="visual-svg" viewBox="0 0 1000 240" role="img"
+        aria-label="Four enterprise applications integrating through one shared central relational database">
+        <rect x="35" y="26" width="195" height="68" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
+        <text x="132" y="56" text-anchor="middle" font-size="14" font-weight="800" fill="#1e3a8a">🛒 Checkout App</text>
+        <text x="132" y="76" text-anchor="middle" font-size="11.5" fill="#475569">(Java Spring Boot)</text>
+
+        <rect x="35" y="146" width="195" height="68" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="2" />
+        <text x="132" y="176" text-anchor="middle" font-size="14" font-weight="800" fill="#14532d">📦 Warehouse App</text>
+        <text x="132" y="196" text-anchor="middle" font-size="11.5" fill="#475569">(.NET / C#)</text>
+
+        <rect x="770" y="26" width="195" height="68" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="2" />
+        <text x="867" y="56" text-anchor="middle" font-size="14" font-weight="800" fill="#92400e">🧾 GST &amp; Accounting</text>
+        <text x="867" y="76" text-anchor="middle" font-size="11.5" fill="#475569">(ERP System)</text>
+
+        <rect x="770" y="146" width="195" height="68" rx="12" fill="#fdf2f8" stroke="#ec4899" stroke-width="2" />
+        <text x="867" y="176" text-anchor="middle" font-size="14" font-weight="800" fill="#9d174d">🎧 Support Portal</text>
+        <text x="867" y="196" text-anchor="middle" font-size="11.5" fill="#475569">(Python Django)</text>
+
+        <!-- Arrows into Central Shared RDBMS -->
+        <line x1="230" y1="62" x2="368" y2="105" stroke="#6366f1" stroke-width="3" />
+        <line x1="230" y1="178" x2="368" y2="135" stroke="#6366f1" stroke-width="3" />
+        <line x1="770" y1="62" x2="632" y2="105" stroke="#6366f1" stroke-width="3" />
+        <line x1="770" y1="178" x2="632" y2="135" stroke="#6366f1" stroke-width="3" />
+
+        <!-- Central DB -->
+        <rect x="370" y="54" width="260" height="132" rx="18" fill="#ede9fe" stroke="#6d28d9" stroke-width="3" />
+        <text x="500" y="94" text-anchor="middle" font-size="17" font-weight="800" fill="#4c1d95">
+          SHARED ENTERPRISE RDBMS
+        </text>
+        <text x="500" y="118" text-anchor="middle" font-size="12.5" font-weight="700" fill="#5b21b6">
+          Single Source of Truth
+        </text>
+        <text x="500" y="142" text-anchor="middle" font-size="12" fill="#334155">
+          customers • orders • inventory • invoices
+        </text>
+        <text x="500" y="166" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">
+          Shared ACID Concurrency &amp; Foreign Keys
+        </text>
+      </svg>
+
+      <h3>⚖️ Shared-Database Integration: Why Enterprises Loved It vs. Its Drawbacks!</h3>
+      <p>
+        In interviews and exams, you are frequently asked to explain <strong>both the value AND the drawbacks</strong> of
+        integrating applications through a single shared relational database:
+      </p>
+
+      <div class="grid-2">
+        <div class="panel green">
+          <h3>✅ Why Shared-DB Integration Was Valuable</h3>
+          <ul>
+            <li><strong>Instant Consistency:</strong> Every app sees committed updates immediately—no stale sync delays.</li>
+            <li><strong>Built-in Concurrency Safety:</strong> The RDBMS already knows how to handle multiple apps reading/writing simultaneously via ACID transactions.</li>
+            <li><strong>Centralized Data Integrity:</strong> Foreign keys and data types are enforced in one place regardless of whether Java or Python writes the row.</li>
+          </ul>
+        </div>
+        <div class="panel rose">
+          <h3>⚠️ Drawbacks That Emerged at Scale (Bridge to Next Lesson!)</h3>
+          <ul>
+            <li><strong>Tight Schema Coupling:</strong> If the Checkout team renames 1 column, Warehouse, Accounting, and Support apps can break overnight! Every change needs slow 4-team approval meetings.</li>
+            <li><strong>Performance Contention:</strong> A heavy month-end GST report query locks/slows down live customer checkouts!</li>
+            <li><strong>Forced One-Size-Fits-All Model:</strong> No single app can pick a specialized NoSQL store tailored to its workload (which later led to <em>Web Services / API Integration</em>!).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 05: SUMMARY MATRIX & INTERACTIVE PILLAR QUIZ -->
+    <section class="card">
+      <div class="heading">
+        <span class="num">05</span>
+        <h2>Summary Cheat-Sheet &amp; Interactive Pillar Check</h2>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>RDBMS Value Pillar</th>
+              <th>Core Problem It Solves</th>
+              <th>How RDBMS Solves It</th>
+              <th>Real-Time Indian Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Getting at Persistent Data</strong></td>
+              <td>RAM vanishes on power loss; raw disk files are slow &amp; painful to search/update.</td>
+              <td>Durable disk tables + RAM buffer cache + B-Tree indexes + declarative SQL queries.</td>
+              <td>Fetching last 6 months of SBI account transactions by date &amp; UPI ref in 4 ms.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Concurrency</strong></td>
+              <td>Simultaneous users cause race conditions, double bookings, and half-finished updates.</td>
+              <td><strong>ACID Transactions</strong> (<code>BEGIN</code>, locks/MVCC isolation, <code>COMMIT</code> / <code>ROLLBACK</code>).</td>
+              <td>Two passengers clicking the last Tatkal berth or simultaneous PhonePe UPI transfers.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Integration</strong></td>
+              <td>Multiple company apps (Billing, Inventory, CRM) need shared, up-to-date business data.</td>
+              <td><strong>Shared-Database Integration</strong> acting as one central transactional hub.</td>
+              <td>Hospital OPD, Pharmacy, Lab, and Billing apps reading/updating one central patient DB.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Interactive 4-Question Pillar Quiz -->
+      <div class="quiz-box">
+        <h3>🎯 Quick Self-Check: Which RDBMS Pillar Is Doing the Heavy Lifting?</h3>
+        <p id="quizPrompt" style="font-weight:700; color:#0f172a;"></p>
+        <div class="quiz-btns">
+          <button type="button" class="quiz-btn" onclick="checkPillar('Persistence')">💾 Getting at Persistent Data</button>
+          <button type="button" class="quiz-btn" onclick="checkPillar('Concurrency')">🔒 Concurrency (ACID)</button>
+          <button type="button" class="quiz-btn" onclick="checkPillar('Integration')">🔗 Shared-DB Integration</button>
+          <button type="button" class="quiz-btn" style="margin-left:auto; background:#eef2ff; color:#3730a3;"
+            onclick="nextQuiz()">Next Question →</button>
+        </div>
+        <div id="quizFeedback" class="quiz-feedback" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 06: INTERVIEW & EXAM Q&A -->
+    <section class="card">
+      <div class="heading">
+        <span class="num">06</span>
+        <h2>Fresher Interview &amp; Exam Q&amp;A</h2>
+      </div>
+
+      <details>
+        <summary>Q1. Why have Relational Databases dominated enterprise data storage for over four decades?</summary>
+        <p>
+          Because they solved three universal business problems reliably in one mature engine: <strong>(1) Getting at
+            Persistent Data</strong> (durable disk storage with fast declarative SQL queries and indexes),
+          <strong>(2) Concurrency</strong> (ACID transactions protecting thousands of simultaneous users from corrupting
+          shared records), and <strong>(3) Integration</strong> (allowing multiple enterprise applications to collaborate
+          through a shared, consistent database).
+        </p>
+      </details>
+
+      <details>
+        <summary>Q2. Compare in-memory data structures with relational persistent storage. Why not keep everything in RAM or plain files?</summary>
+        <p>
+          <strong>In-memory structures</strong> (arrays, hash maps, object graphs in RAM) are ultra-fast and flexible
+          for code, but they are <strong>volatile</strong> (lost when power drops or processes restart) and limited by
+          RAM cost/capacity. <strong>Plain files</strong> persist on disk, but offer no indexing or partial query engine.
+          An <strong>RDBMS</strong> bridges both worlds: persisting data durably on disk, caching hot blocks in memory,
+          and exposing declarative SQL to slice and filter arbitrary subsets efficiently.
+        </p>
+      </details>
+
+      <details>
+        <summary>Q3. How do relational databases handle concurrency safely in multi-user applications?</summary>
+        <p>
+          Relational databases wrap logical units of work inside <strong>ACID Transactions</strong>. Using locking
+          mechanisms and Multi-Version Concurrency Control (<strong>MVCC</strong>), they isolate concurrent sessions so
+          two users cannot double-spend a balance or overwrite each other's uncommitted changes, and automatically
+          <code>ROLLBACK</code> partial updates if an error or crash occurs mid-operation.
+        </p>
+      </details>
+
+      <details>
+        <summary>Q4. What is Shared-Database Integration, and what are its major drawbacks?</summary>
+        <p>
+          <strong>Shared-Database Integration</strong> is an enterprise pattern where multiple independent applications
+          read from and write to the same central relational database to share business state.<br />
+          <strong>Drawbacks:</strong> (1) <em>Tight coupling</em>—any schema change risks breaking multiple teams'
+          applications and slows deployment agility; (2) <em>Resource contention</em>—heavy reporting queries compete
+          with live user transactions for CPU, I/O, and locks; (3) <em>Single data-model constraint</em>—every app is
+          forced into one relational schema even when a specialized store would fit better.
+        </p>
+      </details>
+    </section>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+      <a href="four_types_of_nosql.html" class="nav-pill">← Prev: Four Types of NoSQL Databases</a>
+      <a href="../index.html" class="nav-pill">🏠 Back to NoSQL Learning Index</a>
+      <a href="impedance_mismatch_app_vs_integration.html" class="nav-pill">Next: Impedance Mismatch &amp; App vs. Integration DBs →</a>
+    </div>
+  </div>
+
+  <script>
+    function copyCode(btn) {
+      const pre = btn.closest(".code-box").querySelector("pre");
+      navigator.clipboard.writeText(pre.textContent).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "✓ Copied!";
+        setTimeout(() => { btn.textContent = old; }, 1600);
+      });
+    }
+
+    // IRCTC Tatkal Concurrency Simulator
+    let simMode = "unsafe";
+    let simStep = 0;
+    const simLogs = [];
+
+    const simData = {
+      unsafe: {
+        intro: "Unsafe Mode selected (No Transaction / No Row Lock). Click 'Next Step →'!",
+        steps: [
+          {
+            seat: "AVAILABLE (1 left)",
+            rahul: "Reads seats_left = 1",
+            priya: "Waiting...",
+            status: "Step 1: Rahul's request reads Seat B2-18 → sees 'AVAILABLE (1 left)'.",
+            log: "[10:00:00.010] Rahul reads Seat B2-18: AVAILABLE (no lock acquired)."
+          },
+          {
+            seat: "AVAILABLE (1 left)",
+            rahul: "Processing ₹1,450 UPI...",
+            priya: "ALSO reads seats_left = 1!",
+            status: "Step 2: Before Rahul updates the seat, Priya's request ALSO reads 'AVAILABLE (1 left)'!",
+            log: "[10:00:00.014] Priya reads stale Seat B2-18: AVAILABLE! Both think the berth is theirs."
+          },
+          {
+            seat: "BOOKED: Rahul",
+            rahul: "Writes PNR-101 ✓",
+            priya: "Processing ₹1,450 UPI...",
+            status: "Step 3: Rahul's payment finishes and writes 'BOOKED by Rahul (PNR-101)'.",
+            log: "[10:00:00.210] Rahul writes Seat B2-18 = PNR-101."
+          },
+          {
+            seat: "❌ OVERWRITTEN: Priya!",
+            rahul: "Thinks seat is his! 💥",
+            priya: "Overwrites PNR-102! 💥",
+            status: "Step 4: DISASTER! Priya's thread overwrites the same seat! 2 passengers paid for 1 physical berth!",
+            log: "[10:00:00.240] BUG: Lost Update / Double Booking! Both Rahul & Priya hold confirmed receipts for B2-18!"
+          }
+        ]
+      },
+      safe: {
+        intro: "RDBMS ACID Transaction Mode active (BEGIN + SELECT FOR UPDATE + COMMIT). Click 'Next Step →'!",
+        steps: [
+          {
+            seat: "🔒 LOCKED by Rahul's Txn",
+            rahul: "BEGIN; SELECT FOR UPDATE",
+            priya: "Arriving at 10:00:00.014",
+            status: "Step 1: Rahul's transaction starts (BEGIN) and places an isolated row lock on Seat B2-18.",
+            log: "[10:00:00.010] Txn-1 (Rahul): BEGIN; SELECT status FROM seats WHERE id='B2-18' FOR UPDATE;"
+          },
+          {
+            seat: "🔒 LOCKED by Rahul's Txn",
+            rahul: "Deducting fare & assigning PNR",
+            priya: "⏳ ISOLATED (Waiting for lock)",
+            status: "Step 2: Priya clicks Book 4 ms later—RDBMS Isolation safely pauses Priya until Rahul's Txn finishes!",
+            log: "[10:00:00.014] Txn-2 (Priya): Waiting cleanly on row lock (cannot read uncommitted/stale state)."
+          },
+          {
+            seat: "✅ COMMITTED: Rahul (0 left)",
+            rahul: "COMMIT! Ticket PNR-101 ✓",
+            priya: "Lock released → Checking row",
+            status: "Step 3: Rahul's payment succeeds → COMMIT writes to durable WAL log and releases the row lock.",
+            log: "[10:00:00.210] Txn-1 (Rahul): UPDATE seats SET owner='Rahul', left=0; COMMIT; (Durable on disk!)"
+          },
+          {
+            seat: "✅ SAFE: Rahul (0 left)",
+            rahul: "Confirmed Berth B2-18 ✓",
+            priya: "Sees 0 left → Auto-Waitlist / Refund ✓",
+            status: "Step 4: ZERO DOUBLE-BOOKING! Priya now sees 0 seats left, rolls back seat grab, and gets safe WL/Refund.",
+            log: "[10:00:00.215] Txn-2 (Priya): Reads updated left=0 → ROLLBACK seat claim; zero corruption!"
+          }
+        ]
+      }
+    };
+
+    function setSimMode(m) {
+      simMode = m;
+      document.getElementById("btnUnsafeMode").className = "mode-btn" + (m === "unsafe" ? " unsafe-active" : "");
+      document.getElementById("btnSafeMode").className = "mode-btn" + (m === "safe" ? " safe-active" : "");
+      resetSim();
+    }
+
+    function renderSim() {
+      const cfg = simData[simMode];
+      if (simStep === 0) {
+        document.getElementById("seatVal").textContent = "AVAILABLE (1 left)";
+        document.getElementById("rahulVal").textContent = "Ready at 10:00 AM";
+        document.getElementById("priyaVal").textContent = "Ready at 10:00 AM";
+        document.getElementById("simStatus").textContent = cfg.intro;
+        document.getElementById("simLog").textContent = "Timeline ready: Train 20701 • Coach B2, Seat 18 (Lower Berth).";
+      } else {
+        const s = cfg.steps[simStep - 1];
+        document.getElementById("seatVal").textContent = s.seat;
+        document.getElementById("rahulVal").textContent = s.rahul;
+        document.getElementById("priyaVal").textContent = s.priya;
+        document.getElementById("simStatus").textContent = s.status;
+        document.getElementById("simLog").textContent = simLogs.join("\n");
+      }
+      document.getElementById("btnNextStep").disabled = simStep >= cfg.steps.length;
+    }
+
+    function stepSim() {
+      const cfg = simData[simMode];
+      if (simStep >= cfg.steps.length) return;
+      simStep++;
+      simLogs.push(cfg.steps[simStep - 1].log);
+      renderSim();
+    }
+
+    function resetSim() {
+      simStep = 0;
+      simLogs.length = 0;
+      renderSim();
+    }
+
+    // Quick Pillar Quiz
+    const pillarQuestions = [
+      {
+        q: "Scenario 1 / 4: During a PhonePe UPI transfer of ₹3,500, the recipient's bank server times out halfway—and the database automatically rolls back Rahul's ₹3,500 debit so zero rupees are lost.",
+        ans: "Concurrency",
+        why: "ACID Atomicity & Concurrency control ensure multi-step transactions either COMMIT completely or ROLLBACK cleanly."
+      },
+      {
+        q: "Scenario 2 / 4: At BigBazaar / Reliance Smart, the POS Billing Counter, Warehouse Re-Order System, and GST Accounting Portal all read live stock counts from one central Oracle database.",
+        ans: "Integration",
+        why: "Multiple distinct business applications collaborating through one central schema is classic Shared-Database Integration."
+      },
+      {
+        q: "Scenario 3 / 4: Even after a full data-center reboot, a university portal lets the Dean filter all 2022–2026 CSE students with CGPA > 8.5 in 4 milliseconds using an indexed SELECT query.",
+        ans: "Persistence",
+        why: "'Getting at Persistent Data' combines durable disk storage with fast declarative SQL slicing and indexing!"
+      },
+      {
+        q: "Scenario 4 / 4: On BookMyShow, 400 fans click Seat G-12 for a Pushpa-2 premiere at the exact same second, yet strictly 1 fan gets the ticket while 399 see 'Seat Taken'.",
+        ans: "Concurrency",
+        why: "RDBMS Transaction Isolation & row locking prevent race conditions when hundreds of users contend for the exact same row."
+      }
+    ];
+
+    let qIdx = 0;
+
+    function renderQuiz() {
+      document.getElementById("quizPrompt").textContent = pillarQuestions[qIdx].q;
+      document.getElementById("quizFeedback").style.display = "none";
+    }
+
+    function checkPillar(choice) {
+      const item = pillarQuestions[qIdx];
+      const ok = choice === item.ans;
+      const fb = document.getElementById("quizFeedback");
+      fb.style.display = "block";
+      fb.style.background = ok ? "#dcfce7" : "#ffe4e6";
+      fb.style.border = ok ? "1px solid #86efac" : "1px solid #fda4af";
+      fb.style.color = ok ? "#14532d" : "#881337";
+      fb.innerHTML = `<strong>${ok ? "✅ Correct!" : "💡 Best Match: " + item.ans}</strong> — ${item.why}`;
+    }
+
+    function nextQuiz() {
+      qIdx = (qIdx + 1) % pillarQuestions.length;
+      renderQuiz();
+    }
+
+    resetSim();
+    renderQuiz();
+  </script>
+</body>
+
+</html>
