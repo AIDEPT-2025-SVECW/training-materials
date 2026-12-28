@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comparison of Relational Databases to New NoSQL Stores — NoSQL Data &amp; Distribution Models</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --indigo-soft: #eef2ff;
+      --teal: #0d9488;
+      --teal-soft: #ccfbf1;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --rose: #be123c;
+      --rose-soft: #ffe4e6;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --ink: #1e293b;
+      --muted: #475569;
+      --border: #dbe3ef;
+      --paper: #f4f7fb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.65;
+      padding: 20px 16px 56px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Top Navigation */
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      color: var(--indigo-dark);
+      text-decoration: none;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+      transition: all 0.2s ease;
+    }
+
+    .nav-pill:hover {
+      background: var(--indigo);
+      color: #ffffff;
+      border-color: var(--indigo);
+      transform: translateY(-1px);
+    }
+
+    .module-tag {
+      background: #ffffff;
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(130deg, #1e1b4b 0%, #1d4ed8 46%, #0d9488 100%);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 38px 28px;
+      text-align: center;
+      box-shadow: 0 16px 38px rgba(30, 27, 75, 0.2);
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.22;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      max-width: 860px;
+      margin: 0 auto 18px;
+      color: #e0e7ff;
+      font-size: 1.02rem;
+    }
+
+    .badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* Cards */
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      margin-bottom: 22px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .card.accent-teal {
+      border-top: 5px solid #0d9488;
+    }
+
+    .card.accent-indigo {
+      border-top: 5px solid #4f46e5;
+    }
+
+    .card.accent-green {
+      border-top: 5px solid #16a34a;
+    }
+
+    .card.accent-amber {
+      border-top: 5px solid #d97706;
+    }
+
+    .card.accent-purple {
+      border-top: 5px solid #7c3aed;
+    }
+
+    .card.accent-blue {
+      border-top: 5px solid #2563eb;
+    }
+
+    .heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 2px solid #eef2f7;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .heading .num {
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      border-radius: 11px;
+      padding: 5px 12px;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .heading h2 {
+      font-size: 1.33rem;
+      color: var(--navy);
+      font-weight: 800;
+    }
+
+    .heading-tag {
+      margin-left: auto;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    h3 {
+      color: var(--navy);
+      font-size: 1.06rem;
+      margin-bottom: 8px;
+    }
+
+    p {
+      margin: 8px 0;
+      color: #334155;
+    }
+
+    ul,
+    ol {
+      padding-left: 20px;
+      color: #334155;
+    }
+
+    li {
+      margin: 6px 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 14px 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+
+    .panel {
+      padding: 17px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #fbfdff;
+    }
+
+    .panel.blue {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .panel.green {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .panel.amber {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .panel.rose {
+      background: #fff1f2;
+      border-color: #fecdd3;
+    }
+
+    .panel.purple {
+      background: #f5f3ff;
+      border-color: #ddd6fe;
+    }
+
+    .callout {
+      border-left: 5px solid var(--indigo);
+      background: #eff6ff;
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin: 14px 0;
+    }
+
+    .callout.teal {
+      border-color: var(--teal);
+      background: #f0fdfa;
+    }
+
+    .callout.amber {
+      border-color: #d97706;
+      background: #fffbeb;
+    }
+
+    .callout.rose {
+      border-color: #e11d48;
+      background: #fff1f2;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .tag.blue {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .tag.green {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .tag.amber {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .tag.purple {
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+
+    .tag.rose {
+      background: #ffe4e6;
+      color: #9f1239;
+    }
+
+    .tag.teal {
+      background: #ccfbf1;
+      color: #115e59;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.89em;
+    }
+
+    .code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      margin: 10px 0;
+    }
+
+    .code-head {
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: ui-monospace, Consolas, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    pre {
+      padding: 14px 16px;
+      overflow-x: auto;
+      font: 13px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+      color: #e2e8f0;
+      white-space: pre;
+    }
+
+    .visual-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      margin: 14px 0;
+    }
+
+    /* Generic button styles */
+    .btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--navy);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+
+    .btn.primary {
+      background: var(--indigo);
+      color: #ffffff;
+      border-color: var(--indigo);
+    }
+
+    .btn.primary:hover {
+      background: var(--indigo-dark);
+    }
+
+    .btn.green {
+      background: #16a34a;
+      color: #fff;
+      border-color: #16a34a;
+    }
+
+    .btn.rose {
+      background: #e11d48;
+      color: #fff;
+      border-color: #e11d48;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+      align-items: center;
+    }
+
+    /* Dimension explorer */
+    .tab-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px;
+      margin: 14px 0;
+    }
+
+    .tab-btn {
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      color: var(--navy);
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.83rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+      font-family: inherit;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--indigo);
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #ffffff;
+      box-shadow: 0 5px 14px rgba(79, 70, 229, 0.24);
+    }
+
+    .stage {
+      border: 1px solid #c7d2fe;
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .vs-col h4 {
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+    }
+
+    .vs-col.sql h4 {
+      color: #1e40af;
+    }
+
+    .vs-col.nosql h4 {
+      color: #166534;
+    }
+
+    .india-box {
+      margin-top: 12px;
+      padding: 12px 15px;
+      border-radius: 11px;
+      background: #fff7ed;
+      border: 1px dashed #fb923c;
+      font-size: 0.9rem;
+      color: #7c2d12;
+    }
+
+    /* Schema simulator */
+    .sim-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      background: #fff;
+    }
+
+    .sim-table th,
+    .sim-table td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    .sim-table th {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .sim-table td.null {
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    .sim-table .new-col {
+      background: #fef9c3;
+      animation: flash 1s ease;
+    }
+
+    .doc-card {
+      font: 12px/1.5 ui-monospace, Consolas, monospace;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .doc-card.fresh {
+      outline: 3px solid #22c55e;
+      animation: flash 1s ease;
+    }
+
+    @keyframes flash {
+      from {
+        filter: brightness(1.6);
+      }
+
+      to {
+        filter: none;
+      }
+    }
+
+    .progress {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress>div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #e11d48);
+      transition: width 0.1s linear;
+    }
+
+    .sim-log {
+      font-size: 0.85rem;
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    /* ACID vs BASE simulator */
+    .mode-switch {
+      display: inline-flex;
+      border: 2px solid var(--indigo);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mode-switch button {
+      border: none;
+      background: #fff;
+      color: var(--indigo-dark);
+      padding: 8px 16px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.86rem;
+    }
+
+    .mode-switch button.active {
+      background: var(--indigo);
+      color: #fff;
+    }
+
+    .nodes {
+      display: grid;
+      grid-template-columns: 1fr 120px 1fr;
+      gap: 12px;
+      align-items: center;
+      margin: 16px 0;
+    }
+
+    .node {
+      border: 2px solid #93c5fd;
+      background: #eff6ff;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      transition: all 0.25s ease;
+    }
+
+    .node .city {
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+
+    .node .val {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--navy);
+    }
+
+    .node .meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .node.stale {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .node.busy {
+      border-color: #a78bfa;
+      background: #f5f3ff;
+    }
+
+    .link-line {
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+      position: relative;
+      transition: background 0.25s;
+    }
+
+    .link-line.broken {
+      background: repeating-linear-gradient(90deg, #e11d48 0 10px, transparent 10px 18px);
+    }
+
+    .link-label {
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .toggle input {
+      width: 18px;
+      height: 18px;
+      accent-color: #e11d48;
+    }
+
+    /* Scale calculator */
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--indigo);
+    }
+
+    .bar-wrap {
+      margin: 10px 0;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .bar {
+      height: 22px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .bar>div {
+      height: 100%;
+      border-radius: 8px;
+      transition: width 0.3s ease;
+    }
+
+    .server-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+      min-height: 30px;
+    }
+
+    .srv {
+      width: 26px;
+      height: 30px;
+      border-radius: 5px;
+      background: #14b8a6;
+      position: relative;
+    }
+
+    .srv::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      right: 5px;
+      top: 7px;
+      height: 3px;
+      background: #ccfbf1;
+      box-shadow: 0 7px 0 #ccfbf1, 0 14px 0 #ccfbf1;
+    }
+
+    .srv.big {
+      width: 60px;
+      background: #3b82f6;
+    }
+
+    .srv.big::after {
+      background: #dbeafe;
+      box-shadow: 0 7px 0 #dbeafe, 0 14px 0 #dbeafe;
+    }
+
+    .srv.dead {
+      background: #e11d48;
+    }
+
+    /* Comparison table */
+    .cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 10px;
+    }
+
+    .cmp-table th,
+    .cmp-table td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    .cmp-table thead th {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .cmp-table tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .cmp-table td:first-child {
+      font-weight: 800;
+      color: var(--indigo-dark);
+      white-space: nowrap;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    /* Decision wizard */
+    .wiz-q {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      margin: 8px 0;
+      background: #fbfdff;
+      flex-wrap: wrap;
+    }
+
+    .yn {
+      display: inline-flex;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .yn button {
+      border: none;
+      background: #fff;
+      padding: 6px 14px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .yn button.yes.active {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    .yn button.no.active {
+      background: #64748b;
+      color: #fff;
+    }
+
+    .wiz-result {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #eef2ff 0%, #f0fdfa 100%);
+      border: 1px solid #c7d2fe;
+    }
+
+    /* Quiz */
+    .quiz-box {
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+      border: 1px solid #c7d2fe;
+      border-radius: 15px;
+      padding: 18px;
+      margin-top: 16px;
+    }
+
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .score-pill {
+      background: var(--indigo-dark);
+      color: #ffffff;
+      padding: 4px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .quiz-opts {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .quiz-fb {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    details {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 16px;
+      margin: 10px 0;
+      background: #fbfdff;
+    }
+
+    details summary {
+      cursor: pointer;
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    details[open] {
+      background: #ffffff;
+    }
+
+    .bottom-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .tab-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid-2,
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .nodes {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <nav class="top-nav" aria-label="Breadcrumb navigation">
+      <a href="../index.html" class="nav-pill">← Back to NoSQL Learning Index</a>
+      <span class="module-tag">Data &amp; Distribution Models • Lesson 01</span>
+    </nav>
+
+    <header class="hero">
+      <h1>Comparison of Relational Databases to New NoSQL Stores</h1>
+      <p>
+        SQL or NoSQL? The answer is never "always one". In this lesson you'll compare both on
+        <strong>data model, schema, scaling, consistency (ACID vs. BASE), querying, relationships and
+          transactions</strong>,
+        try out simulators based on IRCTC, Zomato, Flipkart and Instagram Reels, and finish with a decision wizard to
+        choose the right store.
+      </p>
+      <div class="badges">
+        <span class="badge">🧱 Tables vs. Aggregates</span>
+        <span class="badge">📐 Schema-on-Write vs. Schema-on-Read</span>
+        <span class="badge">⬆️ Scale-Up vs. ➡️ Scale-Out</span>
+        <span class="badge">⚖️ ACID vs. BASE</span>
+        <span class="badge">🧭 Decision Wizard</span>
+      </div>
+    </header>
+
+    <!-- SECTION 01 -->
+    <section class="card accent-teal">
+      <div class="heading">
+        <span class="num">01</span>
+        <h2>The Big Picture: Fixed Thali vs. Buffet Counter</h2>
+        <span class="heading-tag tag teal">Everyday Analogy</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel blue">
+          <h3>🍽️ Relational DB = A Fixed South-Indian Meals Thali</h3>
+          <p style="font-size:0.92rem;">
+            Every plate has the same <strong>pre-decided katoris</strong>: rice, sambar, rasam, curd, poriyal.
+            The plate (the <strong>schema</strong>) is designed <em>before</em> serving. If someone wants
+            <em>paneer tikka</em>, the kitchen has to redesign every plate (<code>ALTER TABLE</code>). In return you get
+            consistency: every plate is complete and correct (<strong>ACID</strong>).
+          </p>
+        </div>
+        <div class="panel green">
+          <h3>🥘 NoSQL = A Wedding Buffet Counter</h3>
+          <p style="font-size:0.92rem;">
+            Each guest builds their own plate: biryani for one, Jain food for another, only desserts for a kid.
+            Plates have <strong>different shapes</strong> (<strong>schema-less aggregates</strong>). To serve 2,000
+            guests
+            you just open <strong>more counters</strong> (scale-out). Occasionally a counter runs a little behind on
+            refilling (<strong>eventual consistency</strong>).
+          </p>
+        </div>
+      </div>
+
+      <div class="callout teal">
+        <strong>📌 Core idea (from <em>NoSQL Distilled</em>):</strong> Relational databases organise data into
+        <strong>tables of rows (tuples)</strong> linked by keys and queried with SQL. Most NoSQL stores organise data as
+        <strong>aggregates</strong>: a whole order, cart or user profile stored and moved <em>as one unit</em>. That
+        unit
+        maps neatly onto one server in a cluster. Almost every difference below follows from this.
+      </div>
+
+      <svg class="visual-svg" viewBox="0 0 1000 250" role="img"
+        aria-label="One Zomato order stored as three normalised SQL tables on the left versus one nested JSON aggregate on the right">
+        <text x="250" y="30" text-anchor="middle" font-size="15" font-weight="800" fill="#1e40af">🧱 Relational: Order
+          split across tables</text>
+        <rect x="30" y="48" width="140" height="92" rx="9" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
+        <text x="100" y="70" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1e3a8a">orders</text>
+        <text x="100" y="92" text-anchor="middle" font-size="11" fill="#334155">id: 9012</text>
+        <text x="100" y="110" text-anchor="middle" font-size="11" fill="#334155">cust_id: C77</text>
+        <text x="100" y="128" text-anchor="middle" font-size="11" fill="#334155">rest_id: R5</text>
+        <rect x="190" y="48" width="140" height="92" rx="9" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
+        <text x="260" y="70" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1e3a8a">order_items</text>
+        <text x="260" y="92" text-anchor="middle" font-size="11" fill="#334155">9012 | Biryani | 2</text>
+        <text x="260" y="110" text-anchor="middle" font-size="11" fill="#334155">9012 | Raita | 1</text>
+        <rect x="350" y="48" width="140" height="92" rx="9" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
+        <text x="420" y="70" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1e3a8a">addresses</text>
+        <text x="420" y="92" text-anchor="middle" font-size="11" fill="#334155">C77 | Madhapur</text>
+        <text x="420" y="110" text-anchor="middle" font-size="11" fill="#334155">Hyderabad 500081</text>
+        <line x1="170" y1="94" x2="190" y2="94" stroke="#1d4ed8" stroke-width="2" />
+        <line x1="330" y1="94" x2="350" y2="94" stroke="#1d4ed8" stroke-width="2" />
+        <rect x="30" y="158" width="460" height="70" rx="10" fill="#fff" stroke="#cbd5e1" />
+        <text x="260" y="184" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">SELECT … FROM orders
+          JOIN order_items JOIN addresses</text>
+        <text x="260" y="208" text-anchor="middle" font-size="11.5" fill="#475569">Reassembled with JOINs at read time •
+          tables may live on different disks</text>
+
+        <line x1="510" y1="40" x2="510" y2="230" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="6 6" />
+
+        <text x="755" y="30" text-anchor="middle" font-size="15" font-weight="800" fill="#166534">📦 NoSQL: Order stored
+          as ONE aggregate</text>
+        <rect x="560" y="48" width="390" height="180" rx="12" fill="#0f172a" />
+        <text x="580" y="74" font-family="Consolas, monospace" font-size="12" fill="#a7f3d0">{ "_id": 9012, "customer":
+          "C77",</text>
+        <text x="580" y="96" font-family="Consolas, monospace" font-size="12" fill="#e2e8f0"> "restaurant": "Paradise,
+          Secunderabad",</text>
+        <text x="580" y="118" font-family="Consolas, monospace" font-size="12" fill="#e2e8f0"> "items": [
+          {"dish":"Biryani","qty":2},</text>
+        <text x="580" y="140" font-family="Consolas, monospace" font-size="12" fill="#e2e8f0"> {"dish":"Raita","qty":1}
+          ],</text>
+        <text x="580" y="162" font-family="Consolas, monospace" font-size="12" fill="#e2e8f0"> "deliverTo":
+          {"area":"Madhapur","pin":500081}</text>
+        <text x="580" y="184" font-family="Consolas, monospace" font-size="12" fill="#a7f3d0">}</text>
+        <text x="755" y="214" text-anchor="middle" font-size="11.5" fill="#fde68a">One read • one write • lives on ONE
+          shard</text>
+      </svg>
+    </section>
+
+    <!-- SECTION 02: Dimension explorer -->
+    <section class="card accent-indigo">
+      <div class="heading">
+        <span class="num">02</span>
+        <h2>Interactive Explorer: 8 Dimensions of Comparison</h2>
+        <span class="heading-tag tag blue">Click Each Dimension</span>
+      </div>
+      <p>Click a dimension to see the relational and NoSQL approaches side by side, with an example and sample code.</p>
+
+      <div class="tab-grid" role="tablist" id="dimTabs"></div>
+      <div class="stage" id="dimStage" aria-live="polite"></div>
+    </section>
+
+    <!-- SECTION 03: Schema change simulator -->
+    <section class="card accent-amber">
+      <div class="heading">
+        <span class="num">03</span>
+        <h2>Simulator: Zomato Adds a New Menu Field Overnight</h2>
+        <span class="heading-tag tag amber">Schema-on-Write vs. Schema-on-Read</span>
+      </div>
+      <p>
+        The product team wants to show <strong>"Jain-friendly 🌿"</strong> and <strong>"Spice level 🌶️"</strong> on
+        dishes
+        before the Navratri rush. Click a button to apply the change to both databases. Watch what happens to the
+        relational table (≈ <strong>12 crore</strong> menu rows) compared with the document store.
+      </p>
+
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="btnJain" onclick="addField('jain')">➕ Add
+          "isJainFriendly"</button>
+        <button type="button" class="btn primary" id="btnSpice" onclick="addField('spice')">➕ Add "spiceLevel"</button>
+        <button type="button" class="btn" onclick="resetSchemaSim()">↺ Reset</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel blue">
+          <h3>🧱 Relational (MySQL) — <span class="tag blue">Schema-on-Write</span></h3>
+          <div class="code-box">
+            <div class="code-head"><span>DDL executed</span></div>
+            <pre id="sqlDdl">-- schema: menu_items(id, restaurant, dish, price)</pre>
+          </div>
+          <div class="progress" aria-label="Migration progress">
+            <div id="sqlProg"></div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="sim-table" id="sqlTable"></table>
+          </div>
+        </div>
+        <div class="panel green">
+          <h3>📄 Document (MongoDB) — <span class="tag green">Schema-on-Read</span></h3>
+          <div class="code-box">
+            <div class="code-head"><span>Command executed</span></div>
+            <pre id="docCmd">// no schema change needed — just insert</pre>
+          </div>
+          <div id="docList"></div>
+        </div>
+      </div>
+      <div class="sim-log" id="schemaLog" aria-live="polite">👉 Click a button above to start the simulation.</div>
+
+      <div class="callout amber">
+        <strong>⚠️ "Schema-less" ≠ "No schema":</strong> In NoSQL the schema still exists, but it lives in the
+        <strong>application code</strong> that reads the data (an <em>implicit schema</em>). Old documents without
+        <code>spiceLevel</code> must be handled in code, e.g. <code>dish.spiceLevel ?? "Not rated"</code>.
+        You gain flexibility, and in exchange the application is responsible for validating the data.
+      </div>
+    </section>
+
+    <!-- SECTION 04: ACID vs BASE simulator -->
+    <section class="card accent-purple">
+      <div class="heading">
+        <span class="num">04</span>
+        <h2>Simulator: ACID (IRCTC Berth) vs. BASE (Instagram Reel Likes)</h2>
+        <span class="heading-tag tag purple">Consistency vs. Availability</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel blue">
+          <h3>⚖️ ACID — Relational Default</h3>
+          <ul style="font-size:0.9rem;">
+            <li><strong>A</strong>tomicity — all or nothing (no half-booked ticket)</li>
+            <li><strong>C</strong>onsistency — constraints always hold (no seat sold twice)</li>
+            <li><strong>I</strong>solation — concurrent bookings don't interfere</li>
+            <li><strong>D</strong>urability — once confirmed, survives a crash</li>
+          </ul>
+        </div>
+        <div class="panel green">
+          <h3>🌊 BASE — Common in Distributed NoSQL</h3>
+          <ul style="font-size:0.9rem;">
+            <li><strong>B</strong>asically <strong>A</strong>vailable — always accepts reads/writes</li>
+            <li><strong>S</strong>oft state — replicas may differ for a while</li>
+            <li><strong>E</strong>ventual consistency — all replicas converge to the same value</li>
+            <li>Great when a few seconds of stale data are harmless</li>
+          </ul>
+        </div>
+      </div>
+
+      <p>
+        Two replicas run in <strong>Mumbai</strong> and <strong>Chennai</strong>. Pick a mode, make writes, read from
+        Chennai, and then <strong>cut the network cable</strong> to see the CAP trade-off for yourself.
+      </p>
+
+      <div class="btn-row">
+        <div class="mode-switch" role="group" aria-label="Consistency mode">
+          <button type="button" id="modeAcid" class="active" onclick="setMode('ACID')">🚆 ACID: IRCTC Seats</button>
+          <button type="button" id="modeBase" onclick="setMode('BASE')">❤️ BASE: Reel Likes</button>
+        </div>
+        <label class="toggle"><input type="checkbox" id="partitionChk" onchange="togglePartition()" /> ✂️ Network
+          partition (Mumbai ⟷ Chennai link down)</label>
+      </div>
+
+      <div class="nodes">
+        <div class="node" id="nodeA">
+          <div class="city">📍 Mumbai Replica (writes here)</div>
+          <div class="val" id="valA">0</div>
+          <div class="meta" id="metaA">in sync</div>
+        </div>
+        <div>
+          <div class="link-line" id="linkLine"></div>
+          <div class="link-label" id="linkLabel">replication link OK</div>
+        </div>
+        <div class="node" id="nodeB">
+          <div class="city">📍 Chennai Replica (reads here)</div>
+          <div class="val" id="valB">0</div>
+          <div class="meta" id="metaB">in sync</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="btnWrite" onclick="doWrite()">✍️ Write</button>
+        <button type="button" class="btn" onclick="doRead()">👀 Read from Chennai</button>
+        <button type="button" class="btn" onclick="resetCap()">↺ Reset</button>
+      </div>
+      <div class="sim-log" id="capLog" aria-live="polite">👉 ACID mode: each write books one berth. Try writing a few
+        times.</div>
+
+      <div class="callout">
+        <strong>🎓 CAP takeaway:</strong> When a network <strong>P</strong>artition happens, a distributed system must
+        choose between <strong>C</strong>onsistency (refuse the write, like IRCTC showing "Service unavailable") and
+        <strong>A</strong>vailability (accept it and reconcile later, like Reel like-counts). Neither choice is wrong.
+        It depends on the business cost of stale data.
+      </div>
+      <div class="callout rose">
+        <strong>🚫 Myth buster:</strong> "NoSQL = no transactions" is <strong>false</strong>. Aggregate stores give
+        <strong>atomic updates within one aggregate</strong>. Neo4j is fully ACID, MongoDB (4.0+) supports
+        multi-document
+        ACID transactions, and Cassandra lets you <strong>tune</strong> consistency per query
+        (<code>ONE</code>, <code>QUORUM</code>, <code>ALL</code>). Relational databases are also distributed sometimes,
+        e.g.
+        with read replicas.
+      </div>
+    </section>
+
+    <!-- SECTION 05: Scaling calculator -->
+    <section class="card accent-blue">
+      <div class="heading">
+        <span class="num">05</span>
+        <h2>Calculator: Flipkart Big Billion Days — Scale-Up vs. Scale-Out</h2>
+        <span class="heading-tag tag blue">Illustrative Numbers</span>
+      </div>
+      <p>
+        Drag the slider to raise peak concurrent shoppers. A relational database usually <strong>scales up</strong>
+        (buys a bigger server). Most NoSQL stores <strong>scale out</strong> (add commodity nodes and shard the data).
+      </p>
+
+      <label for="userSlider"><strong>Peak concurrent shoppers: <span id="userVal">2 lakh</span></strong></label>
+      <input type="range" id="userSlider" min="1" max="100" value="2" oninput="updateScale()" />
+
+      <div class="grid-2">
+        <div class="panel blue">
+          <h3>⬆️ Scale-Up (Typical RDBMS)</h3>
+          <div class="server-row" id="upServers"></div>
+          <div class="bar-wrap">
+            <div class="bar-label"><span>Monthly cost</span><span id="upCost">—</span></div>
+            <div class="bar">
+              <div id="upBar" style="background:#3b82f6;"></div>
+            </div>
+          </div>
+          <p id="upNote" style="font-size:0.88rem;"></p>
+        </div>
+        <div class="panel green">
+          <h3>➡️ Scale-Out (Typical NoSQL Cluster)</h3>
+          <div class="server-row" id="outServers"></div>
+          <div class="bar-wrap">
+            <div class="bar-label"><span>Monthly cost</span><span id="outCost">—</span></div>
+            <div class="bar">
+              <div id="outBar" style="background:#14b8a6;"></div>
+            </div>
+          </div>
+          <p id="outNote" style="font-size:0.88rem;"></p>
+        </div>
+      </div>
+      <div class="callout teal" style="font-size:0.9rem;">
+        <strong>Why NoSQL scales out more easily:</strong> an <em>aggregate</em> (one cart, one order) lives entirely on
+        one
+        shard, so a request rarely needs data from another machine. A normalised relational schema spreads one order
+        across several tables, so sharding it means cross-node JOINs and distributed transactions. These numbers are
+        illustrative and only meant to show the shape of the cost curves.
+      </div>
+    </section>
+
+    <!-- SECTION 06: Query language -->
+    <section class="card accent-indigo">
+      <div class="heading">
+        <span class="num">06</span>
+        <h2>One Question, Four Query Languages</h2>
+        <span class="heading-tag tag purple">SQL vs. NoSQL APIs</span>
+      </div>
+      <p>
+        <strong>Business question:</strong> <em>"Show the top 5 restaurants in Bengaluru serving biryani with rating ≥
+          4.2."</em>
+        Relational databases share one standard language (SQL). Each NoSQL family has its own API or query language.
+      </p>
+      <div class="tab-grid" id="qlTabs"></div>
+      <div class="stage" id="qlStage" aria-live="polite"></div>
+    </section>
+
+    <!-- SECTION 07: Master table -->
+    <section class="card accent-green">
+      <div class="heading">
+        <span class="num">07</span>
+        <h2>Master Comparison Cheat-Sheet</h2>
+        <span class="heading-tag tag green">Exam Ready</span>
+      </div>
+      <input type="text" class="search-box" id="cmpSearch"
+        placeholder="🔍 Filter rows, e.g. schema, join, scale, consistency…" oninput="filterTable()" />
+      <div class="table-scroll">
+        <table class="cmp-table" id="cmpTable">
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>🧱 Relational (RDBMS)</th>
+              <th>📦 NoSQL Stores</th>
+              <th>Example</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 08: Decision wizard -->
+    <section class="card accent-teal">
+      <div class="heading">
+        <span class="num">08</span>
+        <h2>Decision Wizard: Which Store Fits My Feature?</h2>
+        <span class="heading-tag tag teal">Try Real Scenarios</span>
+      </div>
+      <p>Load a preset scenario or answer the questions yourself. The recommendation updates as you go.</p>
+      <div class="btn-row" id="presetRow"></div>
+      <div id="wizQs"></div>
+      <div class="wiz-result" id="wizResult" aria-live="polite"></div>
+    </section>
+
+    <!-- SECTION 09: Quiz -->
+    <section class="card">
+      <div class="heading">
+        <span class="num">09</span>
+        <h2>Quick Check: RDBMS vs. NoSQL</h2>
+      </div>
+      <div class="quiz-box">
+        <div class="quiz-top">
+          <h3>🎯 6 Scenario Questions</h3>
+          <span class="score-pill" id="qScore">Question 1 / 6 • Score: 0</span>
+        </div>
+        <p id="qText" style="font-weight:700; color:#0f172a;"></p>
+        <div class="quiz-opts" id="qOpts"></div>
+        <div id="qFeedback" class="quiz-fb" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 10: Q&A -->
+    <section class="card">
+      <div class="heading">
+        <span class="num">10</span>
+        <h2>Fresher Interview &amp; Exam Q&amp;A</h2>
+      </div>
+
+      <details>
+        <summary>Q1. Compare relational databases and NoSQL stores on any five parameters.</summary>
+        <p>
+          <strong>(1) Data model:</strong> tables of rows vs. aggregates (key-value, document, column-family) or graphs.
+          <strong>(2) Schema:</strong> fixed, defined upfront (schema-on-write) vs. flexible or implicit
+          (schema-on-read).
+          <strong>(3) Scaling:</strong> mainly vertical (scale-up) vs. horizontal (scale-out with sharding on commodity
+          clusters).
+          <strong>(4) Consistency:</strong> ACID transactions across many rows/tables vs. BASE / tunable, eventual
+          consistency
+          with atomicity per aggregate. <strong>(5) Query:</strong> standard declarative SQL with JOINs vs.
+          product-specific
+          APIs/languages (MongoDB query API, CQL, Cypher) that avoid or limit JOINs.
+        </p>
+      </details>
+
+      <details>
+        <summary>Q2. What is the difference between ACID and BASE? Give an example of each.</summary>
+        <p>
+          <strong>ACID</strong> (Atomicity, Consistency, Isolation, Durability) guarantees that every transaction is
+          all-or-nothing and immediately visible to all users. Example: <em>IRCTC Tatkal booking</em> or a <em>UPI
+            debit-credit</em>. <strong>BASE</strong> (Basically Available, Soft state, Eventual consistency) keeps
+          the system always accepting requests, even if replicas briefly disagree. Example: <em>Instagram Reel like
+            count</em> or <em>YouTube view count</em> showing slightly different numbers in Delhi and Chennai for a few
+          seconds.
+        </p>
+      </details>
+
+      <details>
+        <summary>Q3. Why is it easier to scale NoSQL databases horizontally than relational databases?</summary>
+        <p>
+          Aggregate-oriented NoSQL stores keep everything needed for a request (a whole order or cart) together as one
+          unit with one key, so the unit can be placed on a single shard. Most requests then touch only one node.
+          Relational data is normalised across tables. Splitting those tables across nodes forces cross-node JOINs,
+          distributed locks and two-phase commit, which become slow and fragile on clusters.
+        </p>
+      </details>
+
+      <details>
+        <summary>Q4. "Schema-less databases have no schema." True or false? Explain.</summary>
+        <p>
+          <strong>False.</strong> The database does not enforce a schema, but the application still assumes a structure
+          (field names, types) when it reads the data. This is called an <strong>implicit schema</strong> or
+          schema-on-read. The flexibility lets you add fields without migrations, but data validation and handling of
+          old/new record shapes move into application code.
+        </p>
+      </details>
+
+      <details>
+        <summary>Q5. When would you still choose a relational database over NoSQL?</summary>
+        <p>
+          Choose an RDBMS when data is highly structured and stable, when you need multi-row/multi-table ACID
+          transactions
+          (banking, GST billing, inventory, exam results), when you run ad-hoc reporting with complex JOINs and
+          aggregations, and when the data volume fits comfortably on one powerful server with replicas. Many Indian
+          fintechs and core banking systems still rely on relational databases for their ledgers.
+        </p>
+      </details>
+    </section>
+
+    <div class="bottom-nav">
+      <a href="../foundations/key_points_polyglot_persistence.html" class="nav-pill">← Prev: Key Points &amp; Polyglot
+        Persistence</a>
+      <a href="../index.html" class="nav-pill">🏠 Back to NoSQL Learning Index</a>
+      <a href="platforms_use_deployment_applications.html" class="nav-pill">Next: MongoDB, Cassandra, HBase &amp; Neo4j →</a>
+    </div>
+  </div>
+
+  <script>
+    /* ================= 02. DIMENSION EXPLORER ================= */
+    const dims = [
+      {
+        tab: "🧱 Data Model",
+        title: "Data Model: Tables of Rows vs. Aggregates & Graphs",
+        sql: "Data lives in <strong>relations (tables)</strong> made of flat rows and columns. Every cell holds a single atomic value. Related data is split across tables (normalisation) and linked by primary/foreign keys.",
+        nosql: "Data is stored as <strong>aggregates</strong>: a key-value pair, a nested JSON document or a wide-column row, kept together as one unit. Graph databases store <strong>nodes and edges</strong> instead.",
+        india: "🍛 A <strong>Swiggy order</strong> (customer + 4 dishes + address + coupon) is 1 row in <code>orders</code> + 4 rows in <code>order_items</code> + 1 in <code>addresses</code> in SQL, but a <strong>single JSON document</strong> in MongoDB.",
+        codeTitle: "Same order, two shapes",
+        code: `-- SQL: 3 tables
+orders(id=9012, customer_id='C77', coupon='SWIGGYIT')
+order_items(order_id=9012, dish='Chicken 65', qty=1)
+order_items(order_id=9012, dish='Veg Biryani', qty=2)
+
+// NoSQL document: 1 aggregate
+{ _id: 9012, customer: "C77", coupon: "SWIGGYIT",
+  items: [{dish:"Chicken 65",qty:1},{dish:"Veg Biryani",qty:2}] }`
+      },
+      {
+        tab: "📐 Schema",
+        title: "Schema: Fixed Upfront vs. Flexible / Implicit",
+        sql: "<strong>Schema-on-write.</strong> You must <code>CREATE TABLE</code> with columns and types before inserting. Each new attribute needs an <code>ALTER TABLE</code> migration, and every row has every column (often NULL).",
+        nosql: "<strong>Schema-on-read.</strong> Records in the same collection may have different fields. New attributes are simply added to new records, and the application interprets the structure when it reads.",
+        india: "🛍️ <strong>Meesho / Myntra catalogue:</strong> a saree has <em>fabric, blouse-piece, length</em>, a phone has <em>RAM, 5G bands</em>, a pressure cooker has <em>litres, ISI mark</em>. One fixed table would need hundreds of mostly-NULL columns.",
+        codeTitle: "Adding a new attribute",
+        code: `-- SQL
+ALTER TABLE products ADD COLUMN blouse_piece BOOLEAN;   -- migration on crores of rows
+
+// MongoDB — just insert, old docs untouched
+db.products.insertOne({ name: "Kanchipuram Silk Saree",
+  fabric: "Pure Silk", blousePiece: true, lengthM: 6.3 })`
+      },
+      {
+        tab: "📈 Scaling",
+        title: "Scaling: Scale-Up vs. Scale-Out",
+        sql: "Designed for <strong>one powerful server</strong>. You scale by adding CPU/RAM/SSD (vertical scaling). Read replicas help reads, but writes and JOINs stay on the primary.",
+        nosql: "Designed for <strong>clusters of commodity machines</strong>. Data is <strong>sharded</strong> by key and <strong>replicated</strong> across nodes. Need more capacity? Add nodes (horizontal scaling).",
+        india: "📺 <strong>JioCinema / Hotstar IPL final:</strong> crores of concurrent viewers writing watch-progress and chat. A column-family cluster (Cassandra-style) just adds nodes, while a single relational server has a hard hardware ceiling.",
+        codeTitle: "Typical capacity growth",
+        code: `RDBMS : 16 cores → 64 cores → 256 cores → ❌ no bigger box (cost explodes)
+NoSQL : 3 nodes  → 12 nodes  → 60 nodes  → keep adding (≈ linear cost)`
+      },
+      {
+        tab: "⚖️ Consistency",
+        title: "Consistency: ACID vs. BASE / Tunable",
+        sql: "<strong>ACID transactions</strong> span many rows and tables. After <code>COMMIT</code>, every reader sees the new value immediately (strong consistency).",
+        nosql: "Many distributed stores favour <strong>availability</strong>: atomic within one aggregate, and replicas become <strong>eventually consistent</strong>. Several let you <strong>tune</strong> it per request (e.g. Cassandra <code>QUORUM</code>).",
+        india: "💸 <strong>PhonePe UPI debit</strong> must be ACID: the money can't vanish halfway. But a <strong>Moj / ShareChat video's view count</strong> showing 10,482 in Pune and 10,479 in Kochi for 2 seconds is perfectly fine.",
+        codeTitle: "Strong vs. tunable",
+        code: `-- SQL: strong, multi-row
+BEGIN; UPDATE accounts SET bal=bal-500 WHERE id='A';
+       UPDATE accounts SET bal=bal+500 WHERE id='B'; COMMIT;
+
+-- Cassandra CQL: choose per query
+CONSISTENCY ONE;     SELECT views FROM reels WHERE id=77;  -- fast, maybe stale
+CONSISTENCY QUORUM;  SELECT views FROM reels WHERE id=77;  -- majority agrees`
+      },
+      {
+        tab: "🔎 Query Language",
+        title: "Querying: Standard SQL vs. Product-Specific APIs",
+        sql: "One <strong>standard, declarative language (SQL)</strong> across Oracle, MySQL, PostgreSQL and SQL Server. Powerful ad-hoc queries, aggregations and reporting.",
+        nosql: "Each product has its <strong>own API or language</strong>: key GET/PUT, MongoDB query API & aggregation pipeline, Cassandra CQL, Neo4j Cypher. Queries are usually designed around the access patterns <em>in advance</em>.",
+        india: "📊 A <strong>state election-results dashboard</strong> needing ad-hoc analysis (\"vote share by district by party by year\") is natural in SQL. A <strong>Paytm wallet balance lookup by user ID</strong> is a perfect key-value GET.",
+        codeTitle: "Ad-hoc vs. access-pattern",
+        code: `-- SQL: any question, any time
+SELECT district, party, SUM(votes) FROM results GROUP BY district, party;
+
+// Key-value: you must know the key
+GET wallet:user:98450XXXXX   →  { balance: 1520.75 }`
+      },
+      {
+        tab: "🔗 Relationships",
+        title: "Relationships & JOINs",
+        sql: "Relationships are expressed with <strong>foreign keys</strong> and resolved at query time with <strong>JOINs</strong>. Excellent for moderate depth, but multi-hop self-JOINs get slower with every hop.",
+        nosql: "Aggregate stores <strong>avoid JOINs</strong> by embedding (denormalising) related data, which costs some duplication. <strong>Graph databases</strong> store relationships as first-class edges, so deep traversals stay fast.",
+        india: "🤝 <strong>LinkedIn / Naukri \"people you may know\"</strong> (friends-of-friends-of-friends) or a <strong>bank's mule-account fraud ring</strong> is a 3–6 hop traversal: easy in Neo4j, painful as nested SQL self-JOINs.",
+        codeTitle: "Friends-of-friends",
+        code: `-- SQL: one self-JOIN per hop
+SELECT DISTINCT f2.friend_id FROM friends f1
+JOIN friends f2 ON f1.friend_id = f2.user_id WHERE f1.user_id = 'Priya';
+
+// Cypher (Neo4j)
+MATCH (:User {name:'Priya'})-[:FRIEND*2]->(fof) RETURN DISTINCT fof.name`
+      },
+      {
+        tab: "🛡️ Integrity",
+        title: "Integrity & Constraints",
+        sql: "The database enforces <strong>constraints</strong>: <code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, <code>UNIQUE</code>, <code>CHECK</code>, <code>NOT NULL</code>. Bad data is rejected at the door.",
+        nosql: "Most integrity rules move to the <strong>application layer</strong>. Some stores offer optional validation (e.g. MongoDB JSON Schema validators), but there are usually no cross-collection foreign keys.",
+        india: "🎓 <strong>University exam results:</strong> a mark row must reference a valid registration number and subject code, and marks must be 0–100. SQL constraints protect this automatically.",
+        codeTitle: "Constraint enforcement",
+        code: `CREATE TABLE marks (
+  reg_no   VARCHAR(12) REFERENCES students(reg_no),
+  sub_code VARCHAR(8)  REFERENCES subjects(code),
+  marks    INT CHECK (marks BETWEEN 0 AND 100),
+  PRIMARY KEY (reg_no, sub_code));`
+      },
+      {
+        tab: "🎯 Best Fit",
+        title: "Typical Best-Fit Workloads",
+        sql: "<strong>Structured, transactional, report-heavy</strong> data: banking ledgers, ERP, payroll, GST invoicing, inventory, railway reservations, hospital billing.",
+        nosql: "<strong>High-volume, fast-changing or relationship-heavy</strong> data: sessions & carts (KV), catalogues & CMS (document), IoT/clickstream/time-series (column-family), recommendations & fraud (graph).",
+        india: "🏙️ <strong>Polyglot reality:</strong> Zomato can keep payments & restaurant payouts in a relational DB, menus in a document store, rider GPS pings in a column-family store, and \"people who ordered this also ordered\" in a graph.",
+        codeTitle: "Rule of thumb",
+        code: `Money / legal records / complex reporting  → Relational (ACID)
+Huge scale / flexible shape / always-on    → NoSQL (pick the right family)
+Most real products                          → Both (polyglot persistence)`
+      }
+    ];
+
+    function renderDimTabs() {
+      const wrap = document.getElementById("dimTabs");
+      dims.forEach((d, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tab-btn" + (i === 0 ? " active" : "");
+        b.textContent = d.tab;
+        b.onclick = () => showDim(i);
+        wrap.appendChild(b);
+      });
+    }
+
+    function showDim(i) {
+      document.querySelectorAll("#dimTabs .tab-btn").forEach((b, j) => b.classList.toggle("active", i === j));
+      const d = dims[i];
+      document.getElementById("dimStage").innerHTML = `
+        <h3>${d.title}</h3>
+        <div class="grid-2">
+          <div class="panel blue vs-col sql"><h4>🧱 Relational Databases</h4><p style="font-size:0.92rem;">${d.sql}</p></div>
+          <div class="panel green vs-col nosql"><h4>📦 NoSQL Stores</h4><p style="font-size:0.92rem;">${d.nosql}</p></div>
+        </div>
+        <div class="india-box">🇮🇳 <strong>Context:</strong> ${d.india}</div>
+        <div class="code-box"><div class="code-head"><span>${d.codeTitle}</span></div><pre id="dimPre"></pre></div>`;
+      document.getElementById("dimPre").textContent = d.code;
+    }
+
+    /* ================= 03. SCHEMA SIMULATOR ================= */
+    const baseRows = [
+      { id: 101, restaurant: "Meghana Foods, Bengaluru", dish: "Andhra Chicken Biryani", price: 340 },
+      { id: 102, restaurant: "Saravana Bhavan, Chennai", dish: "Ghee Roast Dosa", price: 160 },
+      { id: 103, restaurant: "Haldiram's, Delhi", dish: "Raj Kachori", price: 190 }
+    ];
+    const newFields = {
+      jain: { col: "is_jain_friendly", key: "isJainFriendly", sqlType: "BOOLEAN", value: true, dish: { id: 104, restaurant: "Rajdhani Thali, Ahmedabad", dish: "Jain Gujarati Thali", price: 450 } },
+      spice: { col: "spice_level", key: "spiceLevel", sqlType: "TINYINT", value: 4, dish: { id: 105, restaurant: "Nagarjuna, Bengaluru", dish: "Guntur Chilli Chicken", price: 380 } }
+    };
+    let sqlCols, sqlRows, docs, migrating;
+
+    function resetSchemaSim() {
+      sqlCols = ["id", "restaurant", "dish", "price"];
+      sqlRows = baseRows.map(r => ({ ...r }));
+      docs = baseRows.map(r => ({ _id: r.id, restaurant: r.restaurant, dish: r.dish, price: r.price }));
+      migrating = false;
+      document.getElementById("sqlDdl").textContent = "-- schema: menu_items(id, restaurant, dish, price)";
+      document.getElementById("docCmd").textContent = "// no schema change needed — just insert";
+      document.getElementById("sqlProg").style.width = "0%";
+      document.getElementById("btnJain").disabled = false;
+      document.getElementById("btnSpice").disabled = false;
+      document.getElementById("schemaLog").innerHTML = "👉 Click a button above to start the simulation.";
+      renderSqlTable(null);
+      renderDocs(null);
+    }
+
+    function renderSqlTable(newCol) {
+      const t = document.getElementById("sqlTable");
+      let html = "<tr>" + sqlCols.map(c => `<th class="${c === newCol ? "new-col" : ""}">${c}</th>`).join("") + "</tr>";
+      sqlRows.forEach(r => {
+        html += "<tr>" + sqlCols.map(c => {
+          const v = r[c];
+          const isNull = v === undefined || v === null;
+          return `<td class="${isNull ? "null" : ""} ${c === newCol ? "new-col" : ""}">${isNull ? "NULL" : v}</td>`;
+        }).join("") + "</tr>";
+      });
+      t.innerHTML = html;
+    }
+
+    function renderDocs(freshId) {
+      const list = document.getElementById("docList");
+      list.innerHTML = "";
+      docs.forEach(d => {
+        const div = document.createElement("div");
+        div.className = "doc-card" + (d._id === freshId ? " fresh" : "");
+        div.textContent = JSON.stringify(d);
+        list.appendChild(div);
+      });
+    }
+
+    function addField(kind) {
+      if (migrating) return;
+      const f = newFields[kind];
+      migrating = true;
+      document.getElementById(kind === "jain" ? "btnJain" : "btnSpice").disabled = true;
+
+      // NoSQL: instant
+      const newDoc = { _id: f.dish.id, restaurant: f.dish.restaurant, dish: f.dish.dish, price: f.dish.price, [f.key]: f.value };
+      docs.push(newDoc);
+      document.getElementById("docCmd").textContent =
+        `db.menu.insertOne(${JSON.stringify(newDoc)})\n// ✅ done in ~2 ms — old documents untouched`;
+      renderDocs(newDoc._id);
+
+      // SQL: migration with progress
+      document.getElementById("sqlDdl").textContent =
+        `ALTER TABLE menu_items ADD COLUMN ${f.col} ${f.sqlType};\n-- ⏳ rewriting/locking ~12 crore rows…`;
+      const log = document.getElementById("schemaLog");
+      log.innerHTML = `📄 <strong>MongoDB:</strong> new dish with <code>${f.key}</code> inserted instantly. ⏳ <strong>MySQL:</strong> migration running, and writes to <code>menu_items</code> may be blocked…`;
+      let pct = 0;
+      const prog = document.getElementById("sqlProg");
+      const timer = setInterval(() => {
+        pct += 4;
+        prog.style.width = pct + "%";
+        const crore = (12 * pct / 100).toFixed(1);
+        log.innerHTML = `📄 <strong>MongoDB:</strong> done ✅ &nbsp;|&nbsp; ⏳ <strong>MySQL:</strong> migrated ${crore} / 12 crore rows (${pct}%)…`;
+        if (pct >= 100) {
+          clearInterval(timer);
+          sqlCols.push(f.col);
+          sqlRows.push({ ...f.dish, [f.col]: f.value });
+          renderSqlTable(f.col);
+          document.getElementById("sqlDdl").textContent =
+            `ALTER TABLE menu_items ADD COLUMN ${f.col} ${f.sqlType};\n-- ✅ finished after a long maintenance window\nINSERT INTO menu_items VALUES (${f.dish.id}, '${f.dish.restaurant}', …, ${f.value});`;
+          log.innerHTML = `✅ <strong>Both done.</strong> Notice the <strong>NULLs</strong> in every old SQL row (the column now exists for all rows), while older MongoDB documents simply <em>don't have</em> the field. Each approach has a cost: SQL pays with a migration up front, NoSQL makes the application handle missing fields.`;
+          migrating = false;
+        }
+      }, 110);
+    }
+
+    /* ================= 04. ACID vs BASE ================= */
+    let mode = "ACID", valA = 0, valB = 0, partition = false, busy = false, syncTimer = null;
+    const SEATS = 5;
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById("modeAcid").classList.toggle("active", m === "ACID");
+      document.getElementById("modeBase").classList.toggle("active", m === "BASE");
+      resetCap();
+    }
+
+    function togglePartition() {
+      partition = document.getElementById("partitionChk").checked;
+      const line = document.getElementById("linkLine");
+      line.classList.toggle("broken", partition);
+      document.getElementById("linkLabel").textContent = partition ? "✂️ LINK DOWN (partition)" : "replication link OK";
+      if (!partition && valA !== valB) {
+        logCap("🔗 Link restored. Replicas are exchanging updates…");
+        scheduleSync(900);
+      }
+    }
+
+    function label() { return mode === "ACID" ? "berths booked" : "likes"; }
+
+    function renderNodes() {
+      document.getElementById("valA").textContent = valA;
+      document.getElementById("valB").textContent = valB;
+      const stale = valA !== valB;
+      document.getElementById("nodeB").classList.toggle("stale", stale);
+      document.getElementById("metaA").textContent = label();
+      document.getElementById("metaB").textContent = stale ? `⚠️ stale (${label()})` : label();
+    }
+
+    function logCap(html) { document.getElementById("capLog").innerHTML = html; }
+
+    function scheduleSync(ms) {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        if (partition) return;
+        valB = valA;
+        renderNodes();
+        logCap("✅ <strong>Eventually consistent:</strong> Chennai has caught up with Mumbai. Both replicas now agree.");
+      }, ms);
+    }
+
+    function doWrite() {
+      if (busy) return;
+      if (mode === "ACID") {
+        if (valA >= SEATS) {
+          logCap(`🚫 All ${SEATS} lower berths in coach B2 are booked. The constraint prevents overbooking: <strong>WL</strong> (waitlist) shown.`);
+          return;
+        }
+        if (partition) {
+          logCap("❌ <strong>Booking rejected:</strong> Chennai replica unreachable, so a consistent commit is impossible. IRCTC chooses <strong>Consistency over Availability</strong> and shows \"Please try again later\". Better than selling the same berth twice!");
+          return;
+        }
+        busy = true;
+        document.getElementById("btnWrite").disabled = true;
+        document.getElementById("nodeA").classList.add("busy");
+        document.getElementById("nodeB").classList.add("busy");
+        logCap("🔒 <strong>Two-phase commit:</strong> Mumbai locks the berth and waits for Chennai to acknowledge… (higher latency)");
+        setTimeout(() => {
+          valA++; valB++;
+          busy = false;
+          document.getElementById("btnWrite").disabled = false;
+          document.getElementById("nodeA").classList.remove("busy");
+          document.getElementById("nodeB").classList.remove("busy");
+          renderNodes();
+          logCap(`✅ <strong>Committed on both replicas together.</strong> Berth ${valA} confirmed. A read from Chennai will <em>always</em> show the latest value.`);
+        }, 1200);
+      } else {
+        valA++;
+        renderNodes();
+        if (partition) {
+          logCap(`❤️ Like accepted instantly in Mumbai (${valA}). Chennai can't be reached, but the app stays <strong>available</strong>. Chennai will catch up when the link heals.`);
+        } else {
+          logCap(`❤️ Like accepted instantly in Mumbai (${valA}). Replication to Chennai is <strong>asynchronous</strong>. Quickly click <em>Read from Chennai</em> to catch a stale value!`);
+          scheduleSync(2500);
+        }
+      }
+    }
+
+    function doRead() {
+      if (valA === valB) {
+        logCap(`👀 Chennai returns <strong>${valB}</strong> ${label()}, which is the latest value.`);
+      } else {
+        logCap(`👀 Chennai returns <strong>${valB}</strong> but Mumbai already has <strong>${valA}</strong>. That's a <strong>stale read</strong>: harmless for Reel likes, unacceptable for train berths or bank balances.`);
+      }
+    }
+
+    function resetCap() {
+      clearTimeout(syncTimer);
+      valA = 0; valB = 0; busy = false;
+      document.getElementById("btnWrite").disabled = false;
+      document.getElementById("btnWrite").textContent = mode === "ACID" ? "🚆 Book a Lower Berth" : "❤️ Like the Reel";
+      document.getElementById("nodeA").classList.remove("busy");
+      document.getElementById("nodeB").classList.remove("busy");
+      renderNodes();
+      logCap(mode === "ACID"
+        ? `👉 <strong>ACID mode:</strong> ${SEATS} lower berths left in coach B2. Each booking must commit on both replicas.`
+        : "👉 <strong>BASE mode:</strong> each like is accepted instantly in Mumbai and copied to Chennai in the background.");
+    }
+
+    /* ================= 05. SCALE CALCULATOR ================= */
+    const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+    function fmtUsers(l) { return l >= 100 ? "1 crore" : l + " lakh"; }
+
+    function updateScale() {
+      const lakhs = Number(document.getElementById("userSlider").value);
+      document.getElementById("userVal").textContent = fmtUsers(lakhs);
+
+      const MAX_UP = 25;                        // biggest box handles ~25 lakh
+      const upCost = 60000 * Math.pow(lakhs, 1.5);
+      const nodes = Math.max(3, Math.ceil(lakhs / 2));  // each node ~2 lakh, min 3 for replication
+      const outCost = nodes * 45000;
+      const maxCost = 60000 * Math.pow(MAX_UP, 1.5);
+
+      const up = document.getElementById("upServers");
+      const failed = lakhs > MAX_UP;
+      up.innerHTML = `<div class="srv big ${failed ? "dead" : ""}" title="single server"></div>`;
+      document.getElementById("upCost").textContent = failed ? "No bigger machine exists" : inr(upCost);
+      document.getElementById("upBar").style.width = (failed ? 100 : Math.min(100, upCost / maxCost * 100)) + "%";
+      document.getElementById("upBar").style.background = failed ? "#e11d48" : "#3b82f6";
+      document.getElementById("upNote").innerHTML = failed
+        ? "❌ <strong>Hardware ceiling hit.</strong> No single server can take this load, and the site slows down or crashes at 12:00 AM sale launch. It's also a single point of failure."
+        : lakhs > 10
+          ? "⚠️ Cost is climbing <strong>much faster than load</strong> (premium high-end hardware). Downtime is needed for upgrades."
+          : "✅ Comfortable. For this load a single relational server (plus a replica) is simple and cost-effective.";
+
+      const out = document.getElementById("outServers");
+      out.innerHTML = Array.from({ length: Math.min(nodes, 50) }, () => '<div class="srv"></div>').join("") + (nodes > 50 ? ` <strong>+${nodes - 50}</strong>` : "");
+      document.getElementById("outCost").textContent = inr(outCost) + ` (${nodes} nodes)`;
+      document.getElementById("outBar").style.width = Math.min(100, outCost / maxCost * 100) + "%";
+      document.getElementById("outNote").innerHTML = lakhs <= 5
+        ? "ℹ️ At small scale a 3-node cluster can cost <strong>more</strong> than one server, and adds operational overhead."
+        : "✅ Cost grows roughly <strong>linearly</strong>. Add nodes before the sale, remove them after. One node failing doesn't take the site down.";
+    }
+
+    /* ================= 06. QUERY LANGUAGES ================= */
+    const qls = [
+      {
+        tab: "🧱 SQL (MySQL)",
+        note: "Declarative and standard. JOINs combine restaurants and menu tables at query time.",
+        code: `SELECT r.name, r.area, r.rating
+FROM restaurants r
+JOIN menu_items m ON m.restaurant_id = r.id
+WHERE r.city = 'Bengaluru'
+  AND m.dish LIKE '%Biryani%'
+  AND r.rating >= 4.2
+GROUP BY r.id
+ORDER BY r.rating DESC
+LIMIT 5;`
+      },
+      {
+        tab: "📄 MongoDB",
+        note: "Menu is embedded inside each restaurant document, so no JOIN is needed. The database can index and query fields inside the document.",
+        code: `db.restaurants.find(
+  { city: "Bengaluru",
+    rating: { $gte: 4.2 },
+    "menu.dish": { $regex: /Biryani/i } },
+  { name: 1, area: 1, rating: 1 }
+).sort({ rating: -1 }).limit(5)`
+      },
+      {
+        tab: "📊 Cassandra CQL",
+        note: "SQL-like syntax but no JOINs. You design a table per query, with partition key = city + dish so the read hits one partition, already sorted by rating.",
+        code: `-- table designed for this exact query
+CREATE TABLE top_by_city_dish (
+  city text, dish text, rating decimal, name text, area text,
+  PRIMARY KEY ((city, dish), rating, name)
+) WITH CLUSTERING ORDER BY (rating DESC);
+
+SELECT name, area, rating FROM top_by_city_dish
+WHERE city = 'Bengaluru' AND dish = 'Biryani' AND rating >= 4.2
+LIMIT 5;`
+      },
+      {
+        tab: "🕸️ Neo4j Cypher",
+        note: "Pattern matching over nodes and relationships. It shines when you add \"…that my friends also rated highly\".",
+        code: `MATCH (c:City {name:'Bengaluru'})<-[:LOCATED_IN]-(r:Restaurant)
+      -[:SERVES]->(d:Dish)
+WHERE d.name CONTAINS 'Biryani' AND r.rating >= 4.2
+RETURN DISTINCT r.name, r.area, r.rating
+ORDER BY r.rating DESC LIMIT 5;`
+      }
+    ];
+
+    function renderQlTabs() {
+      const wrap = document.getElementById("qlTabs");
+      qls.forEach((q, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tab-btn" + (i === 0 ? " active" : "");
+        b.textContent = q.tab;
+        b.onclick = () => showQl(i);
+        wrap.appendChild(b);
+      });
+    }
+
+    function showQl(i) {
+      document.querySelectorAll("#qlTabs .tab-btn").forEach((b, j) => b.classList.toggle("active", i === j));
+      const q = qls[i];
+      document.getElementById("qlStage").innerHTML = `
+        <p>💡 ${q.note}</p>
+        <div class="code-box"><div class="code-head"><span>${q.tab}</span></div><pre id="qlPre"></pre></div>`;
+      document.getElementById("qlPre").textContent = q.code;
+    }
+
+    /* ================= 07. MASTER TABLE ================= */
+    const cmpRows = [
+      ["Data model", "Tables of flat rows & columns; normalised", "Aggregates (KV, document, column-family) or graph", "Swiggy order: 3 tables vs. 1 JSON document"],
+      ["Schema", "Fixed, defined upfront (schema-on-write)", "Flexible / implicit (schema-on-read)", "Myntra catalogue with saree vs. phone attributes"],
+      ["Scaling", "Mainly vertical (scale-up) + read replicas", "Horizontal (scale-out) via sharding + replication", "Flipkart Big Billion Days traffic spikes"],
+      ["Consistency", "Strong, ACID across rows & tables", "BASE / eventual or tunable; atomic per aggregate", "UPI debit (ACID) vs. Reel likes (eventual)"],
+      ["Availability under partition", "Usually prefers consistency (may reject writes)", "Many prefer availability (accept & reconcile)", "IRCTC \"try later\" vs. Instagram always-on"],
+      ["Query language", "Standard SQL, ad-hoc queries, rich aggregation", "Product-specific APIs: MongoDB API, CQL, Cypher, GET/PUT", "Election analytics (SQL) vs. wallet lookup (KV)"],
+      ["Joins / relationships", "JOINs via foreign keys", "Embedding/denormalisation; graphs for deep links", "Naukri / LinkedIn friends-of-friends (graph)"],
+      ["Integrity constraints", "Enforced by DB (PK, FK, UNIQUE, CHECK)", "Mostly enforced in application code", "University marks must reference valid reg. no."],
+      ["Transactions", "Multi-row, multi-table transactions", "Single-aggregate atomicity; some support multi-doc", "Bank fund transfer vs. cart update"],
+      ["Hardware", "High-end servers, shared storage", "Commodity servers, shared-nothing clusters", "Hotstar IPL cluster on cloud VMs"],
+      ["Maturity & tooling", "40+ years; mature BI, reporting & skills", "Newer; varied tooling; skills differ per product", "Banking MIS reports on Oracle / PostgreSQL"],
+      ["Best for", "Structured, transactional, reporting workloads", "Big, fast-changing, distributed or connected data", "Zomato: payments in SQL, menus in document DB"]
+    ];
+
+    function renderTable() {
+      const tb = document.querySelector("#cmpTable tbody");
+      tb.innerHTML = cmpRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("");
+    }
+
+    function filterTable() {
+      const q = document.getElementById("cmpSearch").value.trim().toLowerCase();
+      document.querySelectorAll("#cmpTable tbody tr").forEach(tr => {
+        tr.style.display = !q || tr.textContent.toLowerCase().includes(q) ? "" : "none";
+      });
+    }
+
+    /* ================= 08. DECISION WIZARD ================= */
+    const wizQuestions = [
+      { id: "money", q: "💰 Does the feature move money or need multi-row ACID transactions (e.g. debit + credit together)?" },
+      { id: "shape", q: "🧩 Does the structure of each record vary a lot or change frequently?" },
+      { id: "scale", q: "📈 Will writes/reads exceed what one powerful server can handle (crores of users / lakhs of writes per second)?" },
+      { id: "links", q: "🕸️ Are the main queries about multi-hop relationships (friends-of-friends, fraud rings, routes)?" },
+      { id: "key", q: "🔑 Is data almost always fetched by a single ID (session, cart, OTP) with no querying inside it?" },
+      { id: "time", q: "⏱️ Is it a high-velocity, append-mostly stream (GPS pings, sensor data, clickstream)?" }
+    ];
+    const presets = [
+      { name: "🚆 IRCTC Tatkal booking", a: { money: true, shape: false, scale: false, links: false, key: false, time: false } },
+      { name: "🛒 Meesho product catalogue", a: { money: false, shape: true, scale: true, links: false, key: false, time: false } },
+      { name: "🛵 Rapido rider GPS tracking", a: { money: false, shape: false, scale: true, links: false, key: false, time: true } },
+      { name: "🔐 Paytm login session / OTP", a: { money: false, shape: false, scale: true, links: false, key: true, time: false } },
+      { name: "🕵️ Bank mule-account fraud ring", a: { money: false, shape: false, scale: false, links: true, key: false, time: false } },
+      { name: "🎓 College exam results portal", a: { money: false, shape: false, scale: false, links: false, key: false, time: false } }
+    ];
+    const answers = {};
+
+    function renderWizard() {
+      const pr = document.getElementById("presetRow");
+      presets.forEach(p => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "btn"; b.textContent = p.name;
+        b.onclick = () => { Object.assign(answers, p.a); syncWizard(); computeWizard(p.name); };
+        pr.appendChild(b);
+      });
+      const wrap = document.getElementById("wizQs");
+      wizQuestions.forEach(w => {
+        answers[w.id] = false;
+        const row = document.createElement("div");
+        row.className = "wiz-q";
+        row.innerHTML = `<span style="font-size:0.92rem;">${w.q}</span>
+          <span class="yn"><button type="button" class="yes" data-id="${w.id}">Yes</button><button type="button" class="no active" data-id="${w.id}">No</button></span>`;
+        row.querySelector(".yes").onclick = () => { answers[w.id] = true; syncWizard(); computeWizard(); };
+        row.querySelector(".no").onclick = () => { answers[w.id] = false; syncWizard(); computeWizard(); };
+        wrap.appendChild(row);
+      });
+      computeWizard();
+    }
+
+    function syncWizard() {
+      document.querySelectorAll("#wizQs .yn").forEach(yn => {
+        const id = yn.querySelector(".yes").dataset.id;
+        yn.querySelector(".yes").classList.toggle("active", answers[id]);
+        yn.querySelector(".no").classList.toggle("active", !answers[id]);
+      });
+    }
+
+    function computeWizard(presetName) {
+      const recs = [];
+      if (answers.money) recs.push(["🧱 Relational (PostgreSQL / MySQL / Oracle)", "Multi-row ACID transactions and constraints keep money and legal records correct."]);
+      if (answers.links) recs.push(["🕸️ Graph DB (Neo4j)", "Relationships are first-class edges, so multi-hop traversals stay fast."]);
+      if (answers.key) recs.push(["🔑 Key-Value (Redis / Riak / DynamoDB)", "Sub-millisecond GET/PUT by key, easy to shard, TTL for expiring sessions/OTPs."]);
+      if (answers.time) recs.push(["📊 Column-Family (Cassandra / HBase)", "Massive write throughput, time-ordered wide rows, linear scale-out."]);
+      if (answers.shape) recs.push(["📄 Document DB (MongoDB / Couchbase)", "Flexible JSON documents with queryable, indexable fields; no migrations for new attributes."]);
+      if (answers.scale && !recs.some(r => !r[0].includes("Relational")))
+        recs.push(["📦 Aggregate-oriented NoSQL (pick family by access pattern)", "Scale-out on commodity clusters by sharding aggregates."]);
+
+      let html = presetName ? `<p style="margin-top:0;"><strong>Scenario:</strong> ${presetName}</p>` : "";
+      if (!recs.length) {
+        html += `<h3>🧱 Start with a Relational Database</h3><p>Structured data, moderate scale and no special access pattern: a well-indexed RDBMS is the simplest and safest choice. Add NoSQL later only if a workload outgrows it.</p>`;
+      } else {
+        html += `<h3>✅ Recommended:</h3><ul>${recs.map(r => `<li><strong>${r[0]}</strong> — ${r[1]}</li>`).join("")}</ul>`;
+        if (recs.length > 1) html += `<p>🌐 Several needs → a <strong>polyglot persistence</strong> design: use each store for the part it is best at, behind service APIs.</p>`;
+        if (answers.money && answers.scale) html += `<p>⚠️ Money <em>and</em> massive scale: keep the ledger relational (shard carefully or use a distributed SQL database) and move the high-volume, non-financial parts to NoSQL.</p>`;
+      }
+      document.getElementById("wizResult").innerHTML = html;
+    }
+
+    /* ================= 09. QUIZ ================= */
+    const quizItems = [
+      {
+        q: "1. Zomato wants to add a 'spiceLevel' attribute to only new dishes without a migration on crores of rows. Which property of document databases helps most?",
+        opts: ["Schema-on-read / flexible schema", "Two-phase commit", "Foreign-key constraints"],
+        ans: "Schema-on-read / flexible schema",
+        why: "Document stores don't require every record to share the same columns, so new fields appear only where needed and the application handles missing ones."
+      },
+      {
+        q: "2. During a network partition, IRCTC refuses new bookings instead of risking a double-sold berth. Which CAP choice is this?",
+        opts: ["Consistency over Availability", "Availability over Consistency", "Partition tolerance is disabled"],
+        ans: "Consistency over Availability",
+        why: "Rejecting writes when replicas can't coordinate keeps data correct (C) at the cost of availability (A)."
+      },
+      {
+        q: "3. Why do aggregate-oriented NoSQL stores shard more easily than normalised relational schemas?",
+        opts: ["An aggregate is stored and moved as one unit, so most requests hit a single node", "NoSQL databases do not store data on disk", "Relational databases cannot use indexes"],
+        ans: "An aggregate is stored and moved as one unit, so most requests hit a single node",
+        why: "Keeping a whole order/cart together avoids cross-node JOINs and distributed transactions."
+      },
+      {
+        q: "4. A Reel's like count shows 10,482 in Pune and 10,479 in Kochi for two seconds, then both show 10,482. This behaviour is called:",
+        opts: ["Eventual consistency", "Atomicity", "Referential integrity"],
+        ans: "Eventual consistency",
+        why: "Replicas briefly diverge (soft state) and then converge. This is the 'E' in BASE."
+      },
+      {
+        q: "5. Which statement is TRUE?",
+        opts: ["Some NoSQL databases (e.g. Neo4j, MongoDB 4.0+) support ACID transactions", "No NoSQL database supports any kind of transaction", "Relational databases cannot be replicated"],
+        ans: "Some NoSQL databases (e.g. Neo4j, MongoDB 4.0+) support ACID transactions",
+        why: "'NoSQL = no transactions' is a myth: aggregate-level atomicity is standard, and several products offer full ACID."
+      },
+      {
+        q: "6. A university needs ad-hoc reports like 'average marks by branch, semester and subject' with strict validation of registration numbers. Best fit?",
+        opts: ["Relational database with constraints and SQL", "Key-value store accessed only by key", "Graph database for multi-hop traversal"],
+        ans: "Relational database with constraints and SQL",
+        why: "Structured data, database-enforced constraints and ad-hoc GROUP BY reporting are classic relational strengths."
+      }
+    ];
+
+    let curQ = 0, score = 0, lockedQ = false;
+
+    function renderQuiz() {
+      const item = quizItems[curQ];
+      document.getElementById("qScore").textContent = `Question ${curQ + 1} / ${quizItems.length} • Score: ${score}`;
+      document.getElementById("qText").textContent = item.q;
+      const wrap = document.getElementById("qOpts");
+      wrap.innerHTML = "";
+      item.opts.forEach(opt => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "btn"; b.textContent = opt;
+        b.onclick = () => pickOpt(opt);
+        wrap.appendChild(b);
+      });
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button"; nextBtn.className = "btn"; nextBtn.style.marginLeft = "auto";
+      nextBtn.style.background = "#eef2ff"; nextBtn.style.color = "#3730a3";
+      nextBtn.textContent = curQ < quizItems.length - 1 ? "Next →" : "Restart ↻";
+      nextBtn.onclick = () => {
+        if (curQ < quizItems.length - 1) curQ++; else { curQ = 0; score = 0; }
+        renderQuiz();
+      };
+      wrap.appendChild(nextBtn);
+      document.getElementById("qFeedback").style.display = "none";
+      lockedQ = false;
+    }
+
+    function pickOpt(choice) {
+      const item = quizItems[curQ];
+      const ok = choice === item.ans;
+      if (!lockedQ) { if (ok) score++; lockedQ = true; }
+      document.getElementById("qScore").textContent = `Question ${curQ + 1} / ${quizItems.length} • Score: ${score}`;
+      const fb = document.getElementById("qFeedback");
+      fb.style.display = "block";
+      fb.style.background = ok ? "#dcfce7" : "#ffe4e6";
+      fb.style.border = ok ? "1px solid #86efac" : "1px solid #fda4af";
+      fb.style.color = ok ? "#14532d" : "#881337";
+      fb.innerHTML = `<strong>${ok ? "✅ Correct!" : "💡 Answer: " + item.ans}</strong> — ${item.why}`;
+    }
+
+    /* ================= INIT ================= */
+    renderDimTabs(); showDim(0);
+    resetSchemaSim();
+    resetCap();
+    updateScale();
+    renderQlTabs(); showQl(0);
+    renderTable();
+    renderWizard();
+    renderQuiz();
+  </script>
+</body>
+
+</html>

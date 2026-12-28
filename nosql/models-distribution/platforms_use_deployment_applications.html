@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MongoDB, Cassandra, HBase &amp; Neo4j: Use, Deployment &amp; Applications — NoSQL Data &amp; Distribution Models</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --indigo-soft: #eef2ff;
+      --teal: #0d9488;
+      --teal-soft: #ccfbf1;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --rose: #be123c;
+      --rose-soft: #ffe4e6;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --ink: #1e293b;
+      --muted: #475569;
+      --border: #dbe3ef;
+      --paper: #f4f7fb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.65;
+      padding: 20px 16px 56px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Top Navigation */
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      color: var(--indigo-dark);
+      text-decoration: none;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+      transition: all 0.2s ease;
+    }
+
+    .nav-pill:hover {
+      background: var(--indigo);
+      color: #ffffff;
+      border-color: var(--indigo);
+      transform: translateY(-1px);
+    }
+
+    .module-tag {
+      background: #ffffff;
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(130deg, #1e1b4b 0%, #3730a3 45%, #0d9488 100%);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 38px 28px;
+      text-align: center;
+      box-shadow: 0 16px 38px rgba(30, 27, 75, 0.2);
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.7rem, 3.5vw, 2.45rem);
+      font-weight: 800;
+      line-height: 1.22;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      max-width: 860px;
+      margin: 0 auto 18px;
+      color: #e0e7ff;
+      font-size: 1.02rem;
+    }
+
+    .badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+
+    /* Cards & Section Headers */
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      margin-bottom: 22px;
+      box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .sec-num {
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid #c7d2fe;
+    }
+
+    .sec-num.new-focus {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    .section-head h2 {
+      font-size: 1.42rem;
+      color: var(--navy);
+    }
+
+    .lead {
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .box {
+      border-radius: 14px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .box.green {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .box.blue {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .box.teal {
+      background: #f0fdfa;
+      border-color: #99f6e4;
+    }
+
+    .box.purple {
+      background: #faf5ff;
+      border-color: #ddd6fe;
+    }
+
+    .box.amber {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .box.rose {
+      background: #fff1f2;
+      border-color: #fecdd3;
+    }
+
+    .box h3 {
+      font-size: 1.04rem;
+      margin-bottom: 8px;
+      color: var(--navy);
+    }
+
+    .box p,
+    .box li {
+      font-size: 0.92rem;
+      color: #334155;
+    }
+
+    .box ul {
+      padding-left: 18px;
+      margin-top: 6px;
+    }
+
+    .box li+li {
+      margin-top: 5px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .tag.green {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .tag.blue {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .tag.teal {
+      background: var(--teal-soft);
+      color: #0f766e;
+    }
+
+    .tag.purple {
+      background: var(--purple-soft);
+      color: var(--purple);
+    }
+
+    .tag.amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .tag.rose {
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    /* Callout */
+    .callout {
+      border-left: 5px solid var(--indigo);
+      background: #eef2ff;
+      padding: 15px 18px;
+      border-radius: 0 12px 12px 0;
+      margin-top: 14px;
+      font-size: 0.94rem;
+      color: #1e1b4b;
+    }
+
+    .callout.teal {
+      border-left-color: var(--teal);
+      background: #f0fdfa;
+      color: #134e4a;
+    }
+
+    .callout.amber {
+      border-left-color: #d97706;
+      background: #fffbeb;
+      color: #78350f;
+    }
+
+    /* Tabs */
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.89rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    .tab-btn.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Code blocks */
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.83rem;
+      line-height: 1.55;
+      font-family: Consolas, "Courier New", monospace;
+      margin-top: 8px;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #f1f5f9;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.88em;
+      color: #0f172a;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+
+    /* SVG Architecture Diagram Wrapper */
+    .diagram-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+
+    .diagram-caption {
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* Interactive Simulators */
+    .sim-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 18px;
+      background: #f8fafc;
+    }
+
+    .sim-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary {
+      background: var(--indigo);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--indigo-dark);
+    }
+
+    .btn-teal {
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    .btn-teal:hover {
+      background: #0f766e;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    .btn-outline.active-sim {
+      background: var(--indigo-soft);
+      border-color: var(--indigo);
+      color: var(--indigo-dark);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: #1e1b4b;
+      color: #ffffff;
+      text-align: left;
+      padding: 12px 14px;
+      font-weight: 700;
+    }
+
+    td {
+      padding: 11px 14px;
+      border-top: 1px solid var(--border);
+      vertical-align: top;
+      background: #ffffff;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    /* Quiz */
+    .quiz-q {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-q h4 {
+      font-size: 0.97rem;
+      margin-bottom: 10px;
+      color: var(--navy);
+    }
+
+    .quiz-opts {
+      display: grid;
+      gap: 7px;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      padding: 9px 13px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      cursor: pointer;
+      font-size: 0.89rem;
+      transition: all 0.15s;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--indigo);
+      background: #eef2ff;
+    }
+
+    .quiz-opt.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      background: #ffe4e6;
+      border-color: #e11d48;
+      color: #881337;
+    }
+
+    .quiz-fb {
+      margin-top: 8px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    /* Accordion Q&A */
+    details {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      background: #f8fafc;
+      margin-bottom: 10px;
+    }
+
+    summary {
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--indigo-dark);
+      font-size: 0.95rem;
+    }
+
+    details p {
+      margin-top: 9px;
+      font-size: 0.92rem;
+      color: #334155;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    @media (max-width: 720px) {
+      .card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <nav class="top-nav" aria-label="Breadcrumb navigation">
+      <a href="../index.html" class="nav-pill">← Back to NoSQL Learning Index</a>
+      <span class="module-tag">Data &amp; Distribution Models • Lesson 02</span>
+    </nav>
+
+    <header class="hero">
+      <h1>MongoDB, Cassandra, HBase &amp; Neo4j: Use, Deployment &amp; Applications</h1>
+      <p>
+        We already know <em>what</em> the four NoSQL families are and <em>how</em> NoSQL differs from RDBMS. Now let's
+        step into production: <strong>how MongoDB, Apache Cassandra, Apache HBase, and Neo4j are architected, deployed
+        as clusters, operated by developers &amp; SREs, and applied by global &amp; Indian tech giants.</strong>
+      </p>
+      <div class="badges">
+        <span class="badge">🍃 MongoDB (Replica Sets &amp; Sharding)</span>
+        <span class="badge">💍 Cassandra (Masterless Ring &amp; Multi-DC)</span>
+        <span class="badge">🐘 HBase (HDFS + ZooKeeper Stack)</span>
+        <span class="badge">🕸️ Neo4j (Causal Cluster &amp; Index-Free Adjacency)</span>
+      </div>
+    </header>
+
+    <!-- SECTION 01: BRIEF RECAP BRIDGE -->
+    <section class="card">
+      <div class="section-head">
+        <span class="sec-num">01 • Quick Recap Bridge</span>
+        <h2>30-Second Refresher: What We Already Covered</h2>
+      </div>
+      <p class="lead">
+        In <em>Foundations</em> and <em>Lesson 01</em>, we established the data-model definitions and RDBMS vs. NoSQL
+        trade-offs. Here is a brief 1-line anchor for each platform before we dive into <strong>new ground: internals,
+        deployment topologies, operational use, and flagship applications</strong>.
+      </p>
+      <div class="grid-4">
+        <div class="box green">
+          <h3>🍃 MongoDB</h3>
+          <span class="tag green">Document Store</span>
+          <p style="margin-top:8px;">Stores flexible JSON/BSON documents in collections; ideal for evolving app schemas
+            and nested aggregates.</p>
+        </div>
+        <div class="box blue">
+          <h3>💍 Apache Cassandra</h3>
+          <span class="tag blue">Wide-Column (Peer-to-Peer)</span>
+          <p style="margin-top:8px;">Masterless ring built for massive write throughput, linear scale-out, and always-on
+            multi-datacenter uptime.</p>
+        </div>
+        <div class="box teal">
+          <h3>🐘 Apache HBase</h3>
+          <span class="tag teal">Wide-Column (Hadoop Stack)</span>
+          <p style="margin-top:8px;">Google Bigtable clone built atop HDFS &amp; ZooKeeper for petabyte-scale random
+            reads/writes + Hadoop batch analytics.</p>
+        </div>
+        <div class="box purple">
+          <h3>🕸️ Neo4j</h3>
+          <span class="tag purple">Native Graph DB</span>
+          <p style="margin-top:8px;">Stores nodes, typed edges, and properties with full ACID transactions for deep
+            multi-hop relationship queries.</p>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>What's New in This Lesson:</strong> Instead of repeating basic data-model definitions, we focus on
+        <strong>(1) Architectural Positioning &amp; Storage Internals</strong>, <strong>(2) Production Deployment
+        Topologies</strong>, <strong>(3) Developer/Ops Usage &amp; Anti-Patterns</strong>, and <strong>(4) Real-World
+        Industry Applications</strong>.
+      </div>
+    </section>
+
+    <!-- SECTION 02: ARCHITECTURAL POSITIONING & INTERNALS -->
+    <section class="card">
+      <div class="section-head">
+        <span class="sec-num new-focus">02 • Architecture &amp; Internals</span>
+        <h2>Architectural Positioning: How Each Engine Works Under the Hood</h2>
+      </div>
+      <p class="lead">
+        Two databases can share the same broad family (like <strong>Cassandra</strong> and <strong>HBase</strong>, both
+        Column-Family) yet have completely opposite cluster architectures, CAP trade-offs, and deployment stacks.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>🍃 MongoDB</th>
+              <th>💍 Apache Cassandra</th>
+              <th>🐘 Apache HBase</th>
+              <th>🕸️ Neo4j</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>CAP Theorem Leaning</strong></td>
+              <td><strong>CP</strong> (Strong consistency by default on Primary; tunable via Read/Write Concern)</td>
+              <td><strong>AP / Tunable</strong> (Available &amp; Partition-tolerant; tune per query via <code>CL</code>)</td>
+              <td><strong>CP</strong> (Strong single-row consistency via single RegionServer owner)</td>
+              <td><strong>CA / CP</strong> (Causal Cluster uses Raft consensus for strict ACID)</td>
+            </tr>
+            <tr>
+              <td><strong>Cluster Coordination</strong></td>
+              <td><strong>Primary–Secondary</strong> Replica Sets (Raft-like election) + <code>mongos</code> routers</td>
+              <td><strong>Masterless Peer-to-Peer</strong> Ring (Gossip protocol + Consistent Hashing)</td>
+              <td><strong>Master–Worker</strong> (<code>HMaster</code> + <code>RegionServers</code> + <strong>ZooKeeper</strong>)</td>
+              <td><strong>Causal Cluster</strong> (Core Servers via Raft + Async Read Replicas)</td>
+            </tr>
+            <tr>
+              <td><strong>Storage Engine</strong></td>
+              <td><strong>WiredTiger</strong> (B-Tree + document-level concurrency + compression)</td>
+              <td><strong>LSM-Tree</strong> (CommitLog → MemTable → immutable SSTables)</td>
+              <td><strong>LSM-Tree on HDFS</strong> (WAL → MemStore → HFiles stored on HDFS)</td>
+              <td><strong>Native Graph Store</strong> (Fixed-size node/relationship records + Page Cache)</td>
+            </tr>
+            <tr>
+              <td><strong>Query Language</strong></td>
+              <td>MQL (JSON-based <code>find()</code>, Aggregation Pipeline)</td>
+              <td><strong>CQL</strong> (SQL-like syntax, no JOINs, partition-key required)</td>
+              <td>HBase Java/REST API, Shell (<code>get</code>, <code>put</code>, <code>scan</code>), Apache Phoenix</td>
+              <td><strong>Cypher</strong> (declarative ASCII-art graph pattern matching)</td>
+            </tr>
+            <tr>
+              <td><strong>Infrastructure Footprint</strong></td>
+              <td>Self-contained binaries (<code>mongod</code>, <code>mongos</code>)</td>
+              <td>Self-contained JVM nodes (no external coordinator needed)</td>
+              <td>Heavy ecosystem: requires <strong>HDFS + ZooKeeper</strong></td>
+              <td>JVM server; thrives on large RAM for Page Cache</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout amber">
+        <strong>Critical Exam &amp; Interview Distinction — Cassandra vs. HBase:</strong> Both are Column-Family
+        stores inspired by Google Bigtable, <em>but</em> <strong>Cassandra</strong> has <strong>no single point of
+        failure</strong> (masterless ring, easy multi-DC active-active writes, AP-leaning), whereas <strong>HBase</strong>
+        depends on <strong>HDFS + ZooKeeper + HMaster</strong> (strong single-row CP consistency, tightly integrated
+        with Hadoop MapReduce &amp; Spark).
+      </div>
+    </section>
+
+    <!-- SECTION 03: INTERACTIVE DEPLOYMENT TOPOLOGY EXPLORER -->
+    <section class="card">
+      <div class="section-head">
+        <span class="sec-num new-focus">03 • Deployment Topologies &amp; Use</span>
+        <h2>Interactive Explorer: Production Deployment, Usage &amp; Anti-Patterns</h2>
+      </div>
+      <p class="lead">
+        Select a platform below to inspect its <strong>production cluster topology diagram</strong>, <strong>deployment
+        tiers</strong>, <strong>how developers &amp; SREs use it</strong>, and <strong>production anti-patterns to avoid</strong>.
+      </p>
+
+      <div class="tab-row" id="platformTabs">
+        <button class="tab-btn active" onclick="showPlatform(0)">🍃 MongoDB</button>
+        <button class="tab-btn" onclick="showPlatform(1)">💍 Apache Cassandra</button>
+        <button class="tab-btn" onclick="showPlatform(2)">🐘 Apache HBase</button>
+        <button class="tab-btn" onclick="showPlatform(3)">🕸️ Neo4j</button>
+      </div>
+
+      <div id="platformPanel" class="sim-box"></div>
+    </section>
+
+    <!-- SECTION 04: INTERACTIVE DEPLOYMENT ARCHITECT SIMULATOR -->
+    <section class="card">
+      <div class="section-head">
+        <span class="sec-num new-focus">04 • Deployment Simulator</span>
+        <h2>Interactive Cluster Simulator: Pick a Workload &amp; Test Node Failure</h2>
+      </div>
+      <p class="lead">
+        Choose a real-world production workload below, then toggle <strong>Normal Operation</strong> vs. <strong>1 Node /
+        Region Failure</strong> to see how each platform's deployment topology responds.
+      </p>
+
+      <div class="sim-box">
+        <div class="sim-controls" id="simScenarioBtns">
+          <button class="btn btn-outline active-sim" onclick="selectSimScenario(0)">🛍️ E-Commerce Catalog (MongoDB)</button>
+          <button class="btn btn-outline" onclick="selectSimScenario(1)">📡 Multi-DC IoT Telemetry (Cassandra)</button>
+          <button class="btn btn-outline" onclick="selectSimScenario(2)">📊 Hadoop Data Lake Lookup (HBase)</button>
+          <button class="btn btn-outline" onclick="selectSimScenario(3)">🕵️ Real-Time Fraud Ring (Neo4j)</button>
+        </div>
+
+        <div class="sim-controls">
+          <button class="btn btn-primary" onclick="setSimHealth('healthy')">✅ Healthy Cluster</button>
+          <button class="btn btn-teal" onclick="setSimHealth('failover')">⚠️ Simulate Node / Primary Failure</button>
+        </div>
+
+        <div id="simOutput"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 05: FLAGSHIP INDUSTRY APPLICATIONS -->
+    <section class="card">
+      <div class="section-head">
+        <span class="sec-num new-focus">05 • Flagship Applications</span>
+        <h2>Where They Shine in Industry: Real-World Production Applications</h2>
+      </div>
+      <p class="lead">
+        Each database dominates specific workloads in global and Indian production systems:
+      </p>
+
+      <div class="grid-2">
+        <div class="box green">
+          <h3>🍃 MongoDB Applications</h3>
+          <ul>
+            <li><strong>E-Commerce &amp; Food-Tech Catalogs:</strong> <em>Swiggy, Zomato, Flipkart Seller Catalogs</em> —
+              polymorphic attributes (size, spice level, RAM/storage) without sparse NULLs, plus rich secondary indexes.</li>
+            <li><strong>Content Management &amp; Publishing:</strong> <em>Forbes, Shutterfly</em> — articles, media
+              metadata, tags, and nested comments stored as self-contained documents.</li>
+            <li><strong>IoT Metadata &amp; Operational Apps:</strong> <em>Bosch, SEGA</em> — device profiles, player state,
+              and real-time operational dashboards using the Aggregation Pipeline.</li>
+            <li><strong>Mobile &amp; Microservice Backends:</strong> Rapidly evolving startups that ship schema changes
+              weekly without <code>ALTER TABLE</code> downtime.</li>
+          </ul>
+        </div>
+
+        <div class="box blue">
+          <h3>💍 Apache Cassandra Applications</h3>
+          <ul>
+            <li><strong>Global Streaming &amp; Viewing State:</strong> <em>Netflix</em> — stores viewing history and
+              bookmark positions across multiple AWS regions with active-active writes.</li>
+            <li><strong>Massive Messaging &amp; Social Feeds:</strong> <em>Discord, Instagram</em> — billions of
+              time-ordered messages/events partitioned by channel or user ID.</li>
+            <li><strong>Telecom &amp; Cloud Infrastructure:</strong> <em>Apple iCloud (10+ PB), CERN</em> — petabyte-scale
+              sensor/telemetry ingestion with zero single point of failure.</li>
+            <li><strong>Mobility &amp; Fintech Telemetry:</strong> <em>Uber, Ola, PhonePe</em> — continuous GPS pings,
+              time-series metrics, and auto-expiring logs via TTL.</li>
+          </ul>
+        </div>
+
+        <div class="box teal">
+          <h3>🐘 Apache HBase Applications</h3>
+          <ul>
+            <li><strong>Messaging &amp; Inbox Storage at Hadoop Scale:</strong> <em>Facebook Messenger (historically)</em>
+              — billions of messages requiring fast random lookups alongside HDFS batch processing.</li>
+            <li><strong>Clickstream &amp; Ad-Tech Analytics:</strong> <em>Flipkart, Pinterest, Yahoo</em> — high-volume
+              user event ingestion queried randomly by microservices and scanned in bulk by Spark/MapReduce.</li>
+            <li><strong>Telecom CDR &amp; National-Scale Data Lakes:</strong> Call Detail Records (CDRs), smart-meter logs,
+              and fraud audit trails stored on HDFS for 7+ year compliance + point lookups.</li>
+            <li><strong>Time-Series Monitoring:</strong> <em>OpenTSDB</em> — built directly on HBase to store billions of
+              infrastructure metrics.</li>
+          </ul>
+        </div>
+
+        <div class="box purple">
+          <h3>🕸️ Neo4j Applications</h3>
+          <ul>
+            <li><strong>Real-Time Fraud &amp; Mule-Account Detection:</strong> <em>Banks, Razorpay, Paytm</em> — spots
+              hidden rings sharing devices, IPs, or beneficiary accounts in milliseconds across 4–6 hops.</li>
+            <li><strong>Knowledge Graphs &amp; Enterprise Search:</strong> <em>NASA</em> (Lessons Learned knowledge graph),
+              <em>ICIJ Panama Papers</em> (investigative entity-relationship discovery).</li>
+            <li><strong>Real-Time Recommendation Engines:</strong> <em>Walmart, eBay</em> — "customers who bought X and live
+              in city Y also viewed Z" computed at request time.</li>
+            <li><strong>Network Topology, IAM &amp; Supply Chain:</strong> Routing logistics, microservice dependency maps,
+              and fine-grained Role-Based Access Control (RBAC).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 06: QUICK CHECK QUIZ -->
+    <section class="card">
+      <div class="section-head">
+        <span class="sec-num">06 • Quick Check</span>
+        <h2>Test Your Understanding: Use, Deployment &amp; Applications</h2>
+      </div>
+      <div id="quizArea"></div>
+    </section>
+
+    <!-- SECTION 07: EXAM & INTERVIEW Q&A -->
+    <section class="card">
+      <div class="section-head">
+        <span class="sec-num">07 • Exam &amp; Interview Prep</span>
+        <h2>High-Yield Questions on Deployment &amp; Platform Selection</h2>
+      </div>
+
+      <details>
+        <summary>Q1. Both Cassandra and HBase are Column-Family stores. When do you deploy HBase instead of Cassandra?</summary>
+        <p>
+          Deploy <strong>Apache HBase</strong> when your organization already runs a <strong>Hadoop / HDFS + Spark</strong>
+          data lake and needs <strong>strong single-row consistency (CP)</strong> plus seamless batch analytics over the
+          same HDFS storage. Deploy <strong>Apache Cassandra</strong> when you want a <strong>standalone, masterless
+          cluster</strong> with zero single point of failure, <strong>active-active multi-datacenter writes</strong>, and
+          tunable availability (AP).
+        </p>
+      </details>
+
+      <details>
+        <summary>Q2. What are the three core components of a production MongoDB Sharded Cluster?</summary>
+        <p>
+          1) <strong>Shard Replica Sets</strong> (store subsets of data, each shard is a Replica Set for HA),
+          2) <strong>Config Server Replica Set (CSRS)</strong> (stores cluster metadata and chunk-to-shard routing maps),
+          and 3) <strong><code>mongos</code> Query Routers</strong> (stateless routers that direct client queries to the
+          right shard(s)).
+        </p>
+      </details>
+
+      <details>
+        <summary>Q3. Why is Neo4j typically scaled via Causal Clustering (Core + Read Replicas) rather than horizontal sharding?</summary>
+        <p>
+          Neo4j achieves millisecond multi-hop traversals using <strong>Index-Free Adjacency</strong> (direct memory
+          pointers between connected nodes). Splitting a dense graph across network shards forces hops to cross network
+          boundaries, destroying traversal speed. Instead, Neo4j scales writes via <strong>Core Servers</strong> (Raft
+          consensus) and scales heavy read traversals horizontally with <strong>Read Replicas</strong>, keeping the hot
+          graph in RAM Page Cache.
+        </p>
+      </details>
+
+      <details>
+        <summary>Q4. Explain how Cassandra achieves high availability across two datacenters without a master node.</summary>
+        <p>
+          Every node in a Cassandra ring is equal and communicates cluster state via the <strong>Gossip protocol</strong>.
+          Using <code>NetworkTopologyStrategy</code>, replicas of each partition are placed across multiple racks and
+          datacenters. Clients write/read with <code>LOCAL_QUORUM</code> so requests complete within the local datacenter
+          at low latency while asynchronous replication keeps the remote datacenter synced.
+        </p>
+      </details>
+    </section>
+
+    <div class="bottom-nav">
+      <a href="comparison_rdbms_to_nosql.html" class="nav-pill">← Prev: RDBMS vs. NoSQL Comparison</a>
+      <a href="../index.html" class="nav-pill">🏠 Back to NoSQL Learning Index</a>
+      <a href="rdbms_approach_vs_nosql_challenges.html" class="nav-pill">Next: RDBMS Approach vs. NoSQL Challenges →</a>
+    </div>
+  </div>
+
+  <script>
+    /* ================= 03. PLATFORM DEPLOYMENT EXPLORER ================= */
+    const platforms = [
+      {
+        name: "MongoDB — Document Store Deployment & Use",
+        badge: "🍃 Document • WiredTiger • Replica Sets + Sharding",
+        topologySummary: "Starts as a 3-node Replica Set (1 Primary + 2 Secondaries) for HA. Scales horizontally into a Sharded Cluster using mongos routers, a Config Server Replica Set (CSRS), and multiple Shard Replica Sets.",
+        deploymentTiers: [
+          "<strong>Dev / Single Server:</strong> Single <code>mongod</code> instance (never use in production — no failover).",
+          "<strong>Production HA (Replica Set):</strong> 3+ <code>mongod</code> nodes; Primary handles writes &amp; replicates via <code>oplog</code>; automatic election in ~10s if Primary fails.",
+          "<strong>Scale-Out (Sharded Cluster):</strong> <code>mongos</code> routers + Config Server Replica Set + N Shard Replica Sets partitioned by a <strong>Shard Key</strong> (Hashed or Ranged).",
+          "<strong>Managed Cloud:</strong> MongoDB Atlas (AWS/GCP/Azure), self-hosted on Kubernetes / VMs."
+        ],
+        howUsed: [
+          "<strong>Consistency Tuning:</strong> Use <code>WriteConcern: { w: 'majority', j: true }</code> for durable writes and <code>ReadPreference</code> to route analytics reads to Secondaries.",
+          "<strong>Querying &amp; Indexing:</strong> Rich secondary, compound, text, and geospatial indexes + multi-stage <strong>Aggregation Pipeline</strong>.",
+          "<strong>Transactions:</strong> Single-document writes are always atomic; multi-document ACID transactions exist (4.0+) for rare cross-collection updates."
+        ],
+        antiPatterns: [
+          "Choosing a monotonically increasing Shard Key (like <code>timestamp</code> or <code>_id</code>) with ranged sharding → sends 100% of writes to a single hot shard!",
+          "Unbounded arrays inside a single document (16 MB BSON limit + document relocation overhead)."
+        ],
+        codeTitle: "mongosh — Sharded Collection & Replica-Safe Write",
+        code: `// 1. Enable sharding & shard 'orders' by hashed customer_id (even write spread)
+sh.enableSharding("swiggy_prod");
+sh.shardCollection("swiggy_prod.orders", { customer_id: "hashed" });
+
+// 2. Durable write with majority Write Concern
+db.orders.insertOne(
+  { _id: "ORD-9921", customer_id: "C77", total: 540, status: "PLACED" },
+  { writeConcern: { w: "majority", j: true } }
+);`,
+        svg: `<svg viewBox="0 0 860 230" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MongoDB Sharded Cluster Topology">
+          <rect x="8" y="8" width="844" height="214" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+          <rect x="30" y="75" width="115" height="72" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+          <text x="87" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#1e1b4b">App Drivers</text>
+          <text x="87" y="126" text-anchor="middle" font-size="11" fill="#475569">MQL / Agg</text>
+
+          <line x1="145" y1="111" x2="195" y2="111" stroke="#4f46e5" stroke-width="2.5"/>
+          <rect x="195" y="65" width="120" height="92" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+          <text x="255" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">mongos</text>
+          <text x="255" y="115" text-anchor="middle" font-size="11" fill="#166534">Query Routers</text>
+          <text x="255" y="133" text-anchor="middle" font-size="10" fill="#166534">(Stateless)</text>
+
+          <line x1="255" y1="65" x2="255" y2="28" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4"/>
+          <line x1="255" y1="28" x2="365" y2="28" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4"/>
+          <rect x="365" y="16" width="210" height="36" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+          <text x="470" y="39" text-anchor="middle" font-size="11.5" font-weight="700" fill="#78350f">Config Server Replica Set (CSRS)</text>
+
+          <line x1="315" y1="95" x2="365" y2="95" stroke="#15803d" stroke-width="2"/>
+          <line x1="315" y1="130" x2="365" y2="175" stroke="#15803d" stroke-width="2"/>
+
+          <rect x="365" y="64" width="465" height="66" rx="10" fill="#ffffff" stroke="#15803d" stroke-width="1.8"/>
+          <text x="430" y="85" font-size="12" font-weight="700" fill="#14532d">Shard 1 (Replica Set)</text>
+          <rect x="380" y="94" width="125" height="26" rx="6" fill="#15803d"/><text x="442" y="111" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Primary (R/W)</text>
+          <rect x="520" y="94" width="135" height="26" rx="6" fill="#bbf7d0"/><text x="587" y="111" text-anchor="middle" font-size="11" font-weight="700" fill="#14532d">Secondary (oplog)</text>
+          <rect x="670" y="94" width="140" height="26" rx="6" fill="#bbf7d0"/><text x="740" y="111" text-anchor="middle" font-size="11" font-weight="700" fill="#14532d">Secondary (oplog)</text>
+
+          <rect x="365" y="142" width="465" height="66" rx="10" fill="#ffffff" stroke="#15803d" stroke-width="1.8"/>
+          <text x="430" y="163" font-size="12" font-weight="700" fill="#14532d">Shard 2 (Replica Set)</text>
+          <rect x="380" y="172" width="125" height="26" rx="6" fill="#15803d"/><text x="442" y="189" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Primary (R/W)</text>
+          <rect x="520" y="172" width="135" height="26" rx="6" fill="#bbf7d0"/><text x="587" y="189" text-anchor="middle" font-size="11" font-weight="700" fill="#14532d">Secondary (oplog)</text>
+          <rect x="670" y="172" width="140" height="26" rx="6" fill="#bbf7d0"/><text x="740" y="189" text-anchor="middle" font-size="11" font-weight="700" fill="#14532d">Secondary (oplog)</text>
+        </svg>`,
+        svgCaption: "MongoDB Production Sharded Cluster: Stateless mongos routers + CSRS metadata + Shard Replica Sets."
+      },
+      {
+        name: "Apache Cassandra — Masterless Ring & Multi-DC Deployment",
+        badge: "💍 Wide-Column • Peer-to-Peer Ring • Tunable Consistency",
+        topologySummary: "Every node is identical (no master). Data is distributed around a Consistent Hashing token ring using Virtual Nodes (vnodes), and nodes exchange health/state via the Gossip protocol.",
+        deploymentTiers: [
+          "<strong>Single-DC Cluster:</strong> 3–100+ peer nodes on a token ring with Replication Factor <code>RF = 3</code> across distinct racks.",
+          "<strong>Multi-Datacenter (Active-Active):</strong> Uses <code>NetworkTopologyStrategy</code> (e.g., <code>DC1: 3, DC2: 3</code>) so users in Mumbai &amp; London both write locally at ~5ms.",
+          "<strong>Hinted Handoff &amp; Read Repair:</strong> Temporarily stores missed writes on neighbor nodes if a replica is down, then replays them automatically.",
+          "<strong>Managed Cloud:</strong> DataStax Astra DB, Amazon Keyspaces, or Kubernetes (K8ssandra)."
+        ],
+        howUsed: [
+          "<strong>Query-Driven Modeling:</strong> Design tables around exact queries using <code>PRIMARY KEY ((partition_key), clustering_col)</code>.",
+          "<strong>Tunable Consistency:</strong> Choose <code>ONE</code> (fastest), <code>LOCAL_QUORUM</code> (sweet spot: strong local consistency + multi-DC speed), or <code>ALL</code>.",
+          "<strong>Ultra-Fast Writes:</strong> Appends sequentially to CommitLog + MemTable (no disk seeks!) then flushes immutable SSTables."
+        ],
+        antiPatterns: [
+          "Using Cassandra as a queue (frequent deletes create <strong>Tombstones</strong> that slow down reads).",
+          "Unbounded partitions (e.g., storing 5 years of sensor logs under one <code>device_id</code> without bucketing by date).",
+          "Running <code>ALLOW FILTERING</code> or cross-partition <code>JOIN</code>-like queries in production."
+        ],
+        codeTitle: "cqlsh — Multi-DC Keyspace & Time-Bucketed Partition",
+        code: `-- 1. Multi-Datacenter replication (3 replicas in Mumbai, 3 in Singapore)
+CREATE KEYSPACE telemetry WITH replication = {
+  'class': 'NetworkTopologyStrategy', 'ap_south': 3, 'ap_southeast': 3
+};
+
+-- 2. Bucketed partition key prevents unbounded wide rows; TTL auto-expires data
+CREATE TABLE telemetry.rider_gps (
+  rider_id text, day text, ts timestamp, lat double, lon double,
+  PRIMARY KEY ((rider_id, day), ts)
+) WITH CLUSTERING ORDER BY (ts DESC) AND default_time_to_live = 2592000;`,
+        svg: `<svg viewBox="0 0 860 230" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Apache Cassandra Masterless Ring Topology">
+          <rect x="8" y="8" width="844" height="214" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+          <rect x="26" y="75" width="130" height="72" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+          <text x="91" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#1e1b4b">Token-Aware</text>
+          <text x="91" y="124" text-anchor="middle" font-size="11" fill="#475569">App Driver</text>
+
+          <line x1="156" y1="111" x2="225" y2="111" stroke="#2563eb" stroke-width="2.5"/>
+          <text x="190" y="102" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">Coordinator</text>
+
+          <rect x="225" y="20" width="320" height="190" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+          <text x="385" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">DC1 (ap-south) — Masterless Ring (RF=3)</text>
+          <circle cx="385" cy="122" r="62" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-dasharray="6,4"/>
+          <rect x="348" y="50" width="74" height="26" rx="6" fill="#2563eb"/><text x="385" y="67" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Node A</text>
+          <rect x="424" y="108" width="74" height="26" rx="6" fill="#2563eb"/><text x="461" y="125" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Node B</text>
+          <rect x="348" y="168" width="74" height="26" rx="6" fill="#2563eb"/><text x="385" y="185" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Node C</text>
+          <rect x="268" y="108" width="74" height="26" rx="6" fill="#2563eb"/><text x="305" y="125" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Node D</text>
+          <text x="385" y="126" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">Gossip</text>
+
+          <line x1="545" y1="115" x2="595" y2="115" stroke="#0d9488" stroke-width="2" stroke-dasharray="5"/>
+          <text x="570" y="105" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">Async</text>
+
+          <rect x="595" y="20" width="240" height="190" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+          <text x="715" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#134e4a">DC2 (ap-southeast) — RF=3</text>
+          <circle cx="715" cy="122" r="54" fill="none" stroke="#14b8a6" stroke-width="2.5" stroke-dasharray="6,4"/>
+          <rect x="680" y="56" width="70" height="24" rx="6" fill="#0d9488"/><text x="715" y="72" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Node E</text>
+          <rect x="752" y="110" width="70" height="24" rx="6" fill="#0d9488"/><text x="787" y="126" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Node F</text>
+          <rect x="680" y="164" width="70" height="24" rx="6" fill="#0d9488"/><text x="715" y="180" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Node G</text>
+          <rect x="608" y="110" width="70" height="24" rx="6" fill="#0d9488"/><text x="643" y="126" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Node H</text>
+        </svg>`,
+        svgCaption: "Cassandra Multi-DC Ring: Any node can act as Coordinator; Gossip syncs cluster state; LOCAL_QUORUM keeps latency low."
+      },
+      {
+        name: "Apache HBase — Hadoop Ecosystem Stack (CP)",
+        badge: "🐘 Wide-Column • HDFS + ZooKeeper • Strong Single-Row Consistency",
+        topologySummary: "HBase is NOT standalone. It runs on top of HDFS (storage) and Apache ZooKeeper (coordination), using an HMaster for metadata/region assignment and RegionServers to serve rows.",
+        deploymentTiers: [
+          "<strong>Dependencies:</strong> Requires <strong>Apache ZooKeeper</strong> (3 or 5 nodes) + <strong>HDFS</strong> (NameNode + DataNodes).",
+          "<strong>Control Plane:</strong> Active <code>HMaster</code> (+ Standby) assigns <em>Regions</em> (row-key ranges) to <code>RegionServers</code> and handles region splits.",
+          "<strong>Data Plane:</strong> Each <code>RegionServer</code> writes to a Write-Ahead Log (WAL) + in-memory <code>MemStore</code>, then flushes sorted <code>HFiles</code> to HDFS.",
+          "<strong>Managed Cloud:</strong> Cloudera Data Platform, AWS EMR (HBase on S3/HDFS), or Google Cloud Bigtable (managed equivalent)."
+        ],
+        howUsed: [
+          "<strong>4D Lookup Model:</strong> <code>(RowKey, ColumnFamily:Qualifier, Timestamp) → Value</code>; strictly ordered lexicographically by RowKey.",
+          "<strong>Batch + Random Access Together:</strong> Spark/MapReduce jobs scan billions of HDFS HFiles in parallel while microservices perform fast <code>Get</code>/<code>Put</code> lookups.",
+          "<strong>Strong Consistency:</strong> Exactly one RegionServer owns a given Region at any moment — no stale-read conflicts!"
+        ],
+        antiPatterns: [
+          "Sequential RowKeys (like <code>20261228_001</code>, <code>20261228_002</code>) → causes <strong>RegionServer Hotspotting</strong> (all writes hit the last region). Fix: salt or reverse keys!",
+          "Creating too many Column Families (keep to 1–3 per table; each CF flushes/compacts separately)."
+        ],
+        codeTitle: "hbase shell — Table Creation, Put & Prefix Scan",
+        code: `# Create table 'events' with 2 column families: 'meta' and 'payload'
+create 'events', 'meta', 'payload'
+
+# Write a cell (salted rowkey prevents single-region hotspotting)
+put 'events', '07#user42#9981', 'meta:city', 'Bengaluru'
+put 'events', '07#user42#9981', 'payload:action', 'checkout_click'
+
+# Fast range scan by rowkey prefix
+scan 'events', { ROWPREFIXFILTER => '07#user42#' }`,
+        svg: `<svg viewBox="0 0 860 230" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Apache HBase Architecture">
+          <rect x="8" y="8" width="844" height="214" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+          <rect x="24" y="24" width="135" height="62" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+          <text x="91" y="51" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e1b4b">Client / Spark</text>
+          <text x="91" y="69" text-anchor="middle" font-size="10.5" fill="#475569">Get / Put / Scan</text>
+
+          <rect x="24" y="122" width="135" height="78" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <text x="91" y="150" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350f">ZooKeeper</text>
+          <text x="91" y="168" text-anchor="middle" font-size="10.5" fill="#92400e">Leader Election</text>
+          <text x="91" y="184" text-anchor="middle" font-size="10.5" fill="#92400e">&amp; Region Map</text>
+
+          <line x1="91" y1="86" x2="91" y2="122" stroke="#d97706" stroke-width="2" stroke-dasharray="4"/>
+          <line x1="159" y1="55" x2="215" y2="108" stroke="#4f46e5" stroke-width="2"/>
+
+          <rect x="215" y="20" width="160" height="54" rx="10" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.8"/>
+          <text x="295" y="45" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e1b4b">HMaster</text>
+          <text x="295" y="62" text-anchor="middle" font-size="10.5" fill="#3730a3">Region Assignment</text>
+
+          <rect x="215" y="90" width="380" height="114" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+          <text x="405" y="112" text-anchor="middle" font-size="12.5" font-weight="700" fill="#134e4a">RegionServers (Own Disjoint RowKey Ranges)</text>
+          <rect x="232" y="124" width="165" height="66" rx="8" fill="#ffffff" stroke="#0d9488"/>
+          <text x="314" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">RegionServer 1</text>
+          <text x="314" y="162" text-anchor="middle" font-size="10.5" fill="#334155">WAL + MemStore</text>
+          <text x="314" y="178" text-anchor="middle" font-size="10.5" fill="#334155">Region [A–M]</text>
+
+          <rect x="413" y="124" width="165" height="66" rx="8" fill="#ffffff" stroke="#0d9488"/>
+          <text x="495" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">RegionServer 2</text>
+          <text x="495" y="162" text-anchor="middle" font-size="10.5" fill="#334155">WAL + MemStore</text>
+          <text x="495" y="178" text-anchor="middle" font-size="10.5" fill="#334155">Region [N–Z]</text>
+
+          <line x1="595" y1="147" x2="645" y2="147" stroke="#0f766e" stroke-width="2.5"/>
+          <rect x="645" y="34" width="190" height="170" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+          <text x="740" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">HDFS Storage</text>
+          <text x="740" y="88" text-anchor="middle" font-size="11" fill="#1e40af">Distributed HFiles</text>
+          <rect x="670" y="106" width="140" height="32" rx="6" fill="#2563eb"/><text x="740" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">DataNode Blocks</text>
+          <rect x="670" y="148" width="140" height="32" rx="6" fill="#2563eb"/><text x="740" y="168" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">3x HDFS Replicas</text>
+        </svg>`,
+        svgCaption: "HBase Stack: Clients consult ZooKeeper → talk directly to owning RegionServer → HFiles persist durably in HDFS."
+      },
+      {
+        name: "Neo4j — Causal Cluster & Index-Free Adjacency",
+        badge: "🕸️ Native Graph • Full ACID • Core + Read Replicas",
+        topologySummary: "Unlike aggregate stores, Neo4j avoids sharding across nodes because multi-hop graph traversals need direct pointer hops in memory (Index-Free Adjacency). Production deployments use Causal Clustering.",
+        deploymentTiers: [
+          "<strong>Single Instance:</strong> Vertical scale-up (high RAM) for medium graphs (millions of nodes/edges) — simplest to operate.",
+          "<strong>Causal Cluster (Core Servers):</strong> 3 or 5 Core nodes using <strong>Raft Consensus</strong> to guarantee strict ACID writes &amp; linearizable consistency.",
+          "<strong>Read Replicas:</strong> Async follower nodes attached to the Core cluster to scale out heavy read/recommendation workloads.",
+          "<strong>Managed Cloud:</strong> Neo4j AuraDB (managed cloud) or Neo4j Fabric for federated multi-database graphs."
+        ],
+        howUsed: [
+          "<strong>Index-Free Adjacency:</strong> Each node stores physical pointers to its adjacent relationships — traversing 5 hops takes O(degree) time regardless of total database size!",
+          "<strong>Cypher Pattern Matching:</strong> Express complex fraud rings, shortest paths, and recommendations in readable ASCII-art queries.",
+          "<strong>Causal Chaining:</strong> Clients pass a bookmark token so a read replica never returns stale data right after a write."
+        ],
+        antiPatterns: [
+          "<strong>Supernodes:</strong> One node with 50 million edges (e.g., a celebrity account) slows down traversals unless you model fan-out edges carefully.",
+          "Trying to shard a tightly connected graph across 20 servers (cross-shard network hops kill traversal latency)."
+        ],
+        codeTitle: "Cypher — 3-Hop Fraud Ring Detection (Shared Device/IP)",
+        code: `// Find accounts linked within 2-4 hops to a flagged fraud account via shared Device or IP
+MATCH path = (a:Account {status: "FLAGGED"})-[:USED_DEVICE|LOGGED_IN_FROM*2..4]-(b:Account)
+WHERE a <> b AND b.status = "ACTIVE"
+RETURN b.account_id AS suspect_account, length(path) AS hops
+LIMIT 20;`,
+        svg: `<svg viewBox="0 0 860 230" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Neo4j Causal Cluster Topology">
+          <rect x="8" y="8" width="844" height="214" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+          <rect x="26" y="75" width="130" height="72" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+          <text x="91" y="104" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e1b4b">Bolt+Routing</text>
+          <text x="91" y="122" text-anchor="middle" font-size="10.5" fill="#475569">Cypher Driver</text>
+
+          <line x1="156" y1="98" x2="225" y2="78" stroke="#6d28d9" stroke-width="2.2"/>
+          <line x1="156" y1="124" x2="600" y2="124" stroke="#0d9488" stroke-width="1.8" stroke-dasharray="5"/>
+
+          <rect x="225" y="20" width="335" height="190" rx="12" fill="#faf5ff" stroke="#6d28d9" stroke-width="2"/>
+          <text x="392" y="44" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4c1d95">Core Servers (Raft Consensus — ACID Writes)</text>
+          <rect x="248" y="64" width="130" height="54" rx="8" fill="#6d28d9"/><text x="313" y="88" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">Core Leader</text><text x="313" y="104" text-anchor="middle" font-size="10" fill="#ede9fe">Accepts Writes</text>
+          <rect x="406" y="64" width="130" height="54" rx="8" fill="#ddd6fe" stroke="#6d28d9"/><text x="471" y="88" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4c1d95">Core Follower 1</text><text x="471" y="104" text-anchor="middle" font-size="10" fill="#5b21b6">Raft Log Sync</text>
+          <rect x="325" y="136" width="135" height="54" rx="8" fill="#ddd6fe" stroke="#6d28d9"/><text x="392" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4c1d95">Core Follower 2</text><text x="392" y="176" text-anchor="middle" font-size="10" fill="#5b21b6">Raft Log Sync</text>
+
+          <line x1="560" y1="115" x2="600" y2="115" stroke="#0d9488" stroke-width="2"/>
+          <rect x="600" y="34" width="232" height="164" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+          <text x="716" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#134e4a">Read Replicas (Scale Reads)</text>
+          <rect x="626" y="76" width="180" height="44" rx="8" fill="#0d9488"/><text x="716" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Read Replica 1</text><text x="716" y="111" text-anchor="middle" font-size="10" fill="#ccfbf1">High-RAM Page Cache</text>
+          <rect x="626" y="134" width="180" height="44" rx="8" fill="#0d9488"/><text x="716" y="154" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Read Replica 2</text><text x="716" y="169" text-anchor="middle" font-size="10" fill="#ccfbf1">Async Cypher Queries</text>
+        </svg>`,
+        svgCaption: "Neo4j Causal Cluster: Core Servers guarantee ACID writes via Raft; Read Replicas scale heavy graph traversals."
+      }
+    ];
+
+    function showPlatform(idx) {
+      document.querySelectorAll("#platformTabs .tab-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+      const p = platforms[idx];
+      document.getElementById("platformPanel").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h3 style="font-size:1.18rem;color:var(--navy);">${p.name}</h3>
+          <span class="tag blue">${p.badge}</span>
+        </div>
+        <p style="font-size:0.94rem;color:#334155;">${p.topologySummary}</p>
+
+        <div class="diagram-wrap">
+          ${p.svg}
+          <div class="diagram-caption">${p.svgCaption}</div>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <div class="box blue">
+            <h3>🚀 Deployment Topologies</h3>
+            <ul>${p.deploymentTiers.map(x => `<li>${x}</li>`).join("")}</ul>
+          </div>
+          <div class="box teal">
+            <h3>🛠️ Developer &amp; Ops Usage</h3>
+            <ul>${p.howUsed.map(x => `<li>${x}</li>`).join("")}</ul>
+          </div>
+        </div>
+
+        <div class="box rose" style="margin-top:12px;">
+          <h3>⚠️ Production Anti-Patterns to Avoid</h3>
+          <ul>${p.antiPatterns.map(x => `<li>${x}</li>`).join("")}</ul>
+        </div>
+
+        <div style="margin-top:14px;">
+          <strong style="font-size:0.88rem;color:var(--indigo-dark);">💻 ${p.codeTitle}</strong>
+          <pre><code>${p.code}</code></pre>
+        </div>
+      `;
+    }
+    showPlatform(0);
+
+    /* ================= 04. DEPLOYMENT ARCHITECT SIMULATOR ================= */
+    const simScenarios = [
+      {
+        title: "E-Commerce Product Catalog & Orders (MongoDB)",
+        topology: "3-Shard Cluster (each Shard = 3-node Replica Set) + 3 Config Servers + 2 mongos Routers",
+        healthy: "<strong>Normal Operation:</strong> <code>mongos</code> hashes <code>product_id</code> or <code>customer_id</code>, routing reads/writes directly to the owning Shard's Primary. Secondary indexes serve filter queries (brand, price, size) in &lt;15ms.",
+        failover: "<strong>Primary Node Crash on Shard 2:</strong> Remaining Secondaries on Shard 2 detect missed heartbeats in 2s and hold a Raft-like election. A Secondary promotes to Primary in ~10s. Writes pause briefly on Shard 2 while Shards 1 &amp; 3 remain 100% unaffected."
+      },
+      {
+        title: "Multi-DC IoT / GPS Telemetry (Apache Cassandra)",
+        topology: "2 Datacenters (Mumbai + Singapore), 6 Nodes each, RF=3, Consistency = LOCAL_QUORUM",
+        healthy: "<strong>Normal Operation:</strong> Any node in Mumbai acts as Coordinator, hashes <code>(rider_id, day)</code>, and writes to 2 of 3 local replicas in ~4ms, then replicates asynchronously to Singapore.",
+        failover: "<strong>2 Nodes Crash in Mumbai DC:</strong> Because Cassandra is masterless, writes continue with zero election pause! If a partition's local quorum is unavailable, clients can fall back to <code>ONE</code> or route to Singapore DC seamlessly."
+      },
+      {
+        title: "Hadoop Data Lake + Random Lookup (Apache HBase)",
+        topology: "Active + Standby HMaster, 5-node ZooKeeper, 12 RegionServers backed by HDFS DataNodes",
+        healthy: "<strong>Normal Operation:</strong> Clients cache Region locations from ZooKeeper and send <code>Get</code>/<code>Put</code> directly to the owning RegionServer. Meanwhile, Spark jobs run batch scans over HDFS HFiles.",
+        failover: "<strong>RegionServer 4 Crashes:</strong> ZooKeeper expires its ephemeral session; <code>HMaster</code> detects the failure, splits/reassigns RegionServer 4's Regions to healthy servers, and replays its WAL from HDFS. Strong consistency is preserved, with a brief ~15–30s pause for those specific Regions."
+      },
+      {
+        title: "Real-Time 5-Hop Fraud Ring Detection (Neo4j)",
+        topology: "Causal Cluster: 3 Core Servers (Raft) + 2 High-RAM Read Replicas",
+        healthy: "<strong>Normal Operation:</strong> Account updates commit with full ACID across the 3 Core Servers (2/3 Raft quorum). Fraud-scoring microservices run 4-hop Cypher traversals against Read Replicas entirely from RAM Page Cache in &lt;20ms.",
+        failover: "<strong>Core Leader Crashes:</strong> The 2 remaining Core Followers elect a new Leader via Raft consensus in seconds. Read Replicas continue serving fraud-check traversals uninterrupted."
+      }
+    ];
+
+    let currentSimIdx = 0;
+    let currentSimHealth = "healthy";
+
+    function renderSim() {
+      const s = simScenarios[currentSimIdx];
+      const isHealthy = currentSimHealth === "healthy";
+      document.getElementById("simOutput").innerHTML = `
+        <div class="box ${isHealthy ? 'green' : 'amber'}">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <h3>${s.title}</h3>
+            <span class="tag ${isHealthy ? 'green' : 'amber'}">${isHealthy ? '✅ Healthy State' : '⚠️ Failure &amp; Recovery'}</span>
+          </div>
+          <p style="margin-bottom:8px;"><strong>Deployed Topology:</strong> ${s.topology}</p>
+          <p>${isHealthy ? s.healthy : s.failover}</p>
+        </div>
+      `;
+    }
+
+    function selectSimScenario(idx) {
+      currentSimIdx = idx;
+      document.querySelectorAll("#simScenarioBtns .btn-outline").forEach((b, i) => b.classList.toggle("active-sim", i === idx));
+      renderSim();
+    }
+
+    function setSimHealth(state) {
+      currentSimHealth = state;
+      renderSim();
+    }
+    renderSim();
+
+    /* ================= 06. QUICK CHECK QUIZ ================= */
+    const quizData = [
+      {
+        q: "1. Which database requires Apache ZooKeeper and HDFS to run in production?",
+        opts: ["MongoDB", "Apache Cassandra", "Apache HBase", "Neo4j"],
+        ans: 2,
+        exp: "Apache HBase relies on HDFS for durable HFile storage and Apache ZooKeeper for cluster coordination and region metadata."
+      },
+      {
+        q: "2. Why does Cassandra perform well for multi-datacenter active-active writes?",
+        opts: [
+          "It uses a single global Primary node in US-East",
+          "It has a masterless peer-to-peer ring with NetworkTopologyStrategy and LOCAL_QUORUM",
+          "It stores all data in HDFS",
+          "It uses Raft consensus across all nodes globally"
+        ],
+        ans: 1,
+        exp: "Cassandra's masterless ring allows any node in any DC to accept writes locally at low latency via LOCAL_QUORUM."
+      },
+      {
+        q: "3. In a MongoDB Sharded Cluster, what is the role of `mongos`?",
+        opts: [
+          "It stores the actual BSON documents on disk",
+          "It acts as a stateless query router directing requests to the right Shard(s)",
+          "It replaces ZooKeeper in HBase",
+          "It performs Raft consensus for Neo4j"
+        ],
+        ans: 1,
+        exp: "mongos is the stateless routing layer that consults the Config Server Replica Set (CSRS) and forwards queries to the relevant shards."
+      },
+      {
+        q: "4. Which deployment topology does Neo4j use to scale read-heavy graph traversals while preserving ACID writes?",
+        opts: [
+          "Hashed sharding across 50 shards",
+          "Causal Cluster with Core Servers (Raft) + Read Replicas",
+          "HBase RegionServers on HDFS",
+          "Masterless Gossip ring"
+        ],
+        ans: 1,
+        exp: "Neo4j uses Core Servers (Raft) for ACID writes and Read Replicas for scaling read traversals, avoiding cross-network graph sharding."
+      },
+      {
+        q: "5. What happens in HBase if you use a monotonically increasing timestamp as your RowKey?",
+        opts: [
+          "Queries become faster automatically",
+          "RegionServer Hotspotting — all new writes hit a single Region",
+          "ZooKeeper shuts down",
+          "HDFS deletes old blocks"
+        ],
+        ans: 1,
+        exp: "Because HBase sorts rows lexicographically by RowKey, sequential keys send all inserts to the last Region on one RegionServer."
+      },
+      {
+        q: "6. Netflix's global viewing history and PhonePe/Uber's high-velocity GPS telemetry are flagship applications of:",
+        opts: ["Neo4j", "Apache HBase", "Apache Cassandra", "SQLite"],
+        ans: 2,
+        exp: "Both workloads require massive continuous write throughput, time-ordered clustering, and multi-DC high availability — Cassandra's sweet spot."
+      }
+    ];
+
+    const quizArea = document.getElementById("quizArea");
+    quizData.forEach((item, qi) => {
+      const div = document.createElement("div");
+      div.className = "quiz-q";
+      div.innerHTML = `
+        <h4>${item.q}</h4>
+        <div class="quiz-opts">
+          ${item.opts.map((o, oi) => `<button class="quiz-opt" onclick="answerQuiz(${qi},${oi},this)">${o}</button>`).join("")}
+        </div>
+        <div class="quiz-fb" id="qfb-${qi}"></div>
+      `;
+      quizArea.appendChild(div);
+    });
+
+    function answerQuiz(qi, oi, btn) {
+      const item = quizData[qi];
+      const parent = btn.parentElement;
+      parent.querySelectorAll(".quiz-opt").forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === item.ans) b.classList.add("correct");
+        else if (idx === oi) b.classList.add("wrong");
+      });
+      const fb = document.getElementById(`qfb-${qi}`);
+      fb.style.display = "block";
+      fb.style.color = oi === item.ans ? "#15803d" : "#be123c";
+      fb.textContent = (oi === item.ans ? "✅ Correct! " : "❌ Not quite. ") + item.exp;
+    }
+  </script>
+</body>
+
+</html>
